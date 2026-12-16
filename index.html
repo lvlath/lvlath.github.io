@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lvlath/go — Deterministic Math, Graph &amp; Quant Engine in Pure Go</title>
+    <meta name="description" content="55 contract-verified Go packages across 9 domains: deterministic graphs, linear algebra &amp; SVD, time-series, econometrics, Merton jump-diffusion, PyTorch-parity LSTM inference, streaming market indicators &amp; risk evaluation. Zero CGO, zero external runtime dependencies." />
+    <meta name="theme-color" content="#080c14" />
+    <link rel="canonical" href="https://lvlath.github.io/" />
+
+    <!-- OpenGraph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lvlath.github.io/" />
+    <meta property="og:title" content="lvlath/go — Hard Math. Deterministic Contracts. Pure Go." />
+    <meta property="og:description" content="55 pure-Go packages in 9 domains. Zero external dependencies. Built for quant systems, high-integrity pipelines, and AI-agent verification." />
+    <meta property="og:image" content="https://lvlath.github.io/img.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="lvlath/go — Deterministic Math &amp; Quant Engine in Pure Go" />
+    <meta name="twitter:description" content="55 packages · 9 domains · Zero CGO · Bitwise reproducibility &amp; witness artifacts." />
+    <meta name="twitter:image" content="https://lvlath.github.io/img.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+
+    <!-- Structured Data for Search & AI Crawlers -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareSourceCode",
+            "name": "lvlath/go",
+            "codeRepository": "https://github.com/lvlath/go",
+            "url": "https://lvlath.github.io/",
+            "programmingLanguage": "Go",
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "description": "Zero-dependency pure Go algorithmic, quantitative finance, graph theory, econometrics, and streaming market microstructure library across 9 domains and 55 packages.",
+            "author": {
+                "@type": "Person",
+                "name": "Kyrylo Malovychko",
+                "sameAs": [
+                    "https://github.com/katalvlaran",
+                    "https://github.com/lvlath"
+                ]
+            }
+        }
+    </script>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- Top Navigation -->
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a href="#top" class="brand">
+            <img src="img.png" alt="lvlath" class="brand-logo" onerror="this.style.display='none'" />
+            <span class="brand-name">lvlath<span class="accent">/go</span></span>
+            <span class="tag-pill">Go 1.23+</span>
+        </a>
+
+        <button id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+
+        <nav id="main-nav" class="nav-links" aria-label="Primary">
+            <a href="#labs">Silent-Bug Labs</a>
+            <a href="#domains">9 Domains (55)</a>
+            <a href="#pipelines">Pipelines</a>
+            <a href="#verification">Verification</a>
+            <a href="#ai-substrate">AI / llms.txt</a>
+            <a href="#licensing">Licensing</a>
+            <a href="#author" class="nav-cta">Author &amp; Hire</a>
+        </nav>
+    </div>
+</header>
+
+<main id="top">
+    <!-- SECTION 1: HERO + LIVE QUANT / GRAPH ENGINE TERMINAL -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <div class="eyebrow">
+                    <span class="pulse-dot"></span>
+                    Pure Go &middot; Zero CGO &middot; Zero Runtime Deps &middot; AGPL-3.0-only
+                </div>
+
+                <h1>
+                    Deterministic math, graphs &amp; quant engineering in pure Go —
+                    <span class="gradient-text">zero silent lies.</span>
+                </h1>
+
+                <p class="hero-lead">
+                    55 contract-verified packages across 9 domains: from <code>Dijkstra / Blossom TSP</code> and <code>Economy SVD</code> to <code>GJR-GARCH</code>, <code>PyTorch-IFGO LSTM</code>, <code>Merton Jump-Diffusion</code>, and checkpoint-atomic streaming market indicators.
+                </p>
+
+                <div class="install-bar">
+                    <code id="install-cmd">go get github.com/lvlath/go@main</code>
+                    <button class="copy-btn" data-copy="go get github.com/lvlath/go@main" aria-label="Copy go get command">Copy</button>
+                </div>
+
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="https://github.com/lvlath/go" target="_blank" rel="noopener">
+                        Explore GitHub &rarr;
+                    </a>
+                    <a class="btn btn-secondary" href="https://pkg.go.dev/github.com/lvlath/go" target="_blank" rel="noopener">
+                        pkg.go.dev Docs
+                    </a>
+                    <a class="btn btn-ghost" href="#licensing">
+                        Licensing &amp; Contact
+                    </a>
+                </div>
+
+                <div class="metrics-strip">
+                    <div class="metric-cell">
+                        <span class="metric-val">55</span>
+                        <span class="metric-lbl">Packages</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-val">9</span>
+                        <span class="metric-lbl">Engine Domains</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-val">0</span>
+                        <span class="metric-lbl">External Deps / CGO</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-val">100%</span>
+                        <span class="metric-lbl">Witness &amp; Contract Typed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Interactive Simulation Terminal -->
+            <div class="terminal-card">
+                <div class="terminal-head">
+                    <div class="terminal-modes" role="tablist" aria-label="Hero simulation mode">
+                        <button class="mode-btn active" data-hero-mode="diffusion" role="tab" aria-selected="true">
+                            stochastic / jumpdiffusion
+                        </button>
+                        <button class="mode-btn" data-hero-mode="graph" role="tab" aria-selected="false">
+                            graph / flow + mst
+                        </button>
+                    </div>
+                    <div class="terminal-controls">
+                        <button id="hero-toggle-feature" class="mini-btn" title="Toggle jumps / min-cut">Jumps: ON</button>
+                        <button id="hero-reseed" class="mini-btn accent-btn" title="Advance deterministic seed">Re-seed</button>
+                    </div>
+                </div>
+
+                <div class="canvas-wrap">
+                    <canvas id="hero-canvas" width="620" height="360"></canvas>
+                </div>
+
+                <div id="hero-telemetry" class="terminal-foot">
+                    <span>STREAM: <code>PCG-DXSM128</code></span>
+                    <span>PATHS: <code>64</code></span>
+                    <span>P50: <code id="tel-p50">--</code></span>
+                    <span>VaR(95%): <code id="tel-var">--</code></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: LIVE SILENT-BUG LABS (REAL IEEE-754 & CONTRACT SIMULATIONS) -->
+    <section id="labs" class="section">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">01 / EXECUTABLE PROOF</span>
+                <h2>Three silent production failures — verified live in your browser</h2>
+                <p class="section-sub">
+                    JavaScript executes the exact same IEEE-754 64-bit floating-point arithmetic as Go's <code>float64</code>. Run these live invariants to see why naive textbook code silently corrupts financial, stochastic, and graph pipelines.
+                </p>
+            </div>
+
+            <div class="lab-shell">
+                <div id="lab-tabs" class="lab-tabs" role="tablist" aria-label="Failure mode labs">
+                    <button class="lab-tab active" data-lab="neumaier" role="tab" aria-selected="true">
+                        <span class="tab-idx">01</span> Streaming Float Cancellation (OBV / CVD)
+                    </button>
+                    <button class="lab-tab" data-lab="montecarlo" role="tab" aria-selected="false">
+                        <span class="tab-idx">02</span> Worker-Count Monte Carlo Drift
+                    </button>
+                    <button class="lab-tab" data-lab="lookahead" role="tab" aria-selected="false">
+                        <span class="tab-idx">03</span> Causal Market Pivots &amp; FVG vs Look-Ahead
+                    </button>
+                </div>
+
+                <div class="lab-body">
+                    <div class="lab-telemetry-bar">
+                        <div class="lab-desc" id="lab-desc">
+                            Injecting a high-magnitude spike (<code>1e16</code>) followed by <code>1,000</code> unit-volume updates wipes low-order bits in naive <code>float64</code> accumulation.
+                        </div>
+                        <button id="lab-run" class="btn btn-primary btn-sm">Execute Live Stress Test</button>
+                    </div>
+
+                    <div class="lab-outputs">
+                        <div class="output-card bad">
+                            <div class="out-label">Naive Implementation Output</div>
+                            <div class="out-val" id="lab-naive-out">Click "Execute" to run live IEEE-754 test</div>
+                            <div class="out-note" id="lab-naive-note">Silent precision / concurrency / causality breach</div>
+                        </div>
+                        <div class="output-card good">
+                            <div class="out-label">lvlath Contract Output</div>
+                            <div class="out-val" id="lab-lvlath-out">Awaiting execution...</div>
+                            <div class="out-note" id="lab-lvlath-note">Bitwise-guarded invariant</div>
+                        </div>
+                    </div>
+
+                    <div class="lab-visual-wrap">
+                        <canvas id="lab-canvas" width="1100" height="210"></canvas>
+                    </div>
+
+                    <div class="code-compare">
+                        <div class="code-pane">
+                            <div class="code-head bad-head">Naive Go Code (Compiles cleanly, lies silently)</div>
+                            <pre><code id="lab-code-naive"></code></pre>
+                        </div>
+                        <div class="code-pane">
+                            <div class="code-head good-head">lvlath/go Contract (Witnessed &amp; Deterministic)</div>
+                            <pre><code id="lab-code-lvlath"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE 9-DOMAIN ARCHITECTURE MAP (55 PACKAGES) -->
+    <section id="domains" class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">02 / ARCHITECTURE ATLAS</span>
+                <h2>9 Cohesive Domains &middot; 55 Contract-Locked Packages</h2>
+                <p class="section-sub">
+                    Select any domain card to inspect its verified modules, mathematical invariants, and exact Go import paths.
+                </p>
+            </div>
+
+            <div id="domain-grid" class="domain-grid"></div>
+
+            <div id="domain-inspector" class="inspector-panel" aria-live="polite">
+                <!-- Populated dynamically by app.js -->
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: 3 END-TO-END COMPOSITIONAL PIPELINES (SVG DATAFLOWS) -->
+    <section id="pipelines" class="section">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">03 / COMPOSITIONAL SYSTEMS</span>
+                <h2>What you can build without a Python sidecar</h2>
+                <p class="section-sub">
+                    Every domain shares explicit numeric domains, ownership rules, and error sentinels — enabling end-to-end production engines in one static Go binary.
+                </p>
+            </div>
+
+            <div class="pipeline-grid">
+                <!-- Pipeline 1 -->
+                <article class="pipeline-card">
+                    <div class="pipe-tag">SYSTEM 01 &middot; ZERO TRAIN-SERVE SKEW</div>
+                    <h3>Institutional Quant &amp; Orderflow Engine</h3>
+                    <svg class="pipe-svg" viewBox="0 0 360 120" role="img" aria-label="Quant pipeline diagram">
+                        <defs>
+                            <marker id="arr1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                                <path d="M0,0 L6,3 L0,6 Z" fill="#10b981" />
+                            </marker>
+                        </defs>
+                        <rect x="6" y="14" width="76" height="34" rx="6" class="svg-node" />
+                        <text x="44" y="35" class="svg-txt">series</text>
+                        <line x1="82" y1="31" x2="104" y2="31" class="svg-line" marker-end="url(#arr1)" />
+
+                        <rect x="106" y="8" width="114" height="46" rx="6" class="svg-node-accent" />
+                        <text x="163" y="27" class="svg-txt">indicators (10)</text>
+                        <text x="163" y="43" class="svg-sub">market: FVG/CVD</text>
+                        <line x1="220" y1="31" x2="242" y2="31" class="svg-line" marker-end="url(#arr1)" />
+
+                        <rect x="244" y="8" width="110" height="46" rx="6" class="svg-node" />
+                        <text x="299" y="27" class="svg-txt">hmm + gjrgarch</text>
+                        <text x="299" y="43" class="svg-sub">ml/lstm (IFGO)</text>
+
+                        <path d="M299,54 L299,76 L180,76" class="svg-line" marker-end="url(#arr1)" />
+                        <rect x="40" y="68" width="136" height="40" rx="6" class="svg-node-eval" />
+                        <text x="108" y="85" class="svg-txt">evaluation (5)</text>
+                        <text x="108" y="99" class="svg-sub">Sharpe · DD · PairedLoss</text>
+                    </svg>
+                    <p class="pipe-copy">
+                        Train LSTM weights in PyTorch or calibrate regimes in R&amp;D, then run live execution, backtesting, and crash-safe checkpoint recovery on the exact same causal Go code.
+                    </p>
+                </article>
+
+                <!-- Pipeline 2 -->
+                <article class="pipeline-card">
+                    <div class="pipe-tag">SYSTEM 02 &middot; TAIL-RISK &amp; COMPLIANCE</div>
+                    <h3>Reproducible Monte Carlo Stress Engine</h3>
+                    <svg class="pipe-svg" viewBox="0 0 360 120" role="img" aria-label="Risk stress simulation diagram">
+                        <rect x="6" y="14" width="90" height="36" rx="6" class="svg-node" />
+                        <text x="51" y="30" class="svg-txt">acf / pacf</text>
+                        <text x="51" y="43" class="svg-sub">Durbin-Levinson</text>
+                        <line x1="96" y1="32" x2="118" y2="32" class="svg-line" marker-end="url(#arr1)" />
+
+                        <rect x="120" y="10" width="106" height="44" rx="6" class="svg-node" />
+                        <text x="173" y="28" class="svg-txt">arima + garch</text>
+                        <text x="173" y="43" class="svg-sub">Schur-checked</text>
+                        <line x1="226" y1="32" x2="246" y2="32" class="svg-line" marker-end="url(#arr1)" />
+
+                        <rect x="248" y="10" width="106" height="44" rx="6" class="svg-node-accent" />
+                        <text x="301" y="28" class="svg-txt">jumpdiffusion</text>
+                        <text x="301" y="43" class="svg-sub">PCG-DXSM128</text>
+
+                        <path d="M301,54 L301,84 L212,84" class="svg-line" marker-end="url(#arr1)" />
+                        <rect x="34" y="66" width="174" height="40" rx="6" class="svg-node-eval" />
+                        <text x="121" y="83" class="svg-txt">montecarlo + sortino</text>
+                        <text x="121" y="97" class="svg-sub">GOMAXPROCS-invariant VaR/DD</text>
+                    </svg>
+                    <p class="pipe-copy">
+                        Simulate fat-tailed Merton shocks and asymmetric volatility cones across 64 cores with bitwise parity against a single-core audit workstation.
+                    </p>
+                </article>
+
+                <!-- Pipeline 3 -->
+                <article class="pipeline-card">
+                    <div class="pipe-tag">SYSTEM 03 &middot; RETRIEVAL &amp; TOPOLOGY</div>
+                    <h3>Time-Series Mining &amp; Systemic Graph Risk</h3>
+                    <svg class="pipe-svg" viewBox="0 0 360 120" role="img" aria-label="Time series retrieval and graph topology diagram">
+                        <rect x="6" y="12" width="96" height="40" rx="6" class="svg-node" />
+                        <text x="54" y="29" class="svg-txt">cusum + paa</text>
+                        <text x="54" y="43" class="svg-sub">Mean-shift gate</text>
+                        <line x1="102" y1="32" x2="122" y2="32" class="svg-line" marker-end="url(#arr1)" />
+
+                        <rect x="124" y="12" width="102" height="40" rx="6" class="svg-node-accent" />
+                        <text x="175" y="29" class="svg-txt">sax/tfsax+dtw</text>
+                        <text x="175" y="43" class="svg-sub">Exact alignment</text>
+                        <line x1="226" y1="32" x2="246" y2="32" class="svg-line" marker-end="url(#arr1)" />
+
+                        <rect x="248" y="12" width="106" height="40" rx="6" class="svg-node" />
+                        <text x="301" y="29" class="svg-txt">matrix (SVD)</text>
+                        <text x="301" y="43" class="svg-sub">Corr / Distance</text>
+
+                        <path d="M301,52 L301,84 L208,84" class="svg-line" marker-end="url(#arr1)" />
+                        <rect x="38" y="66" width="166" height="40" rx="6" class="svg-node-eval" />
+                        <text x="121" y="83" class="svg-txt">graph: core · mst · flow</text>
+                        <text x="121" y="97" class="svg-sub">Mantegna MST &amp; Bottlenecks</text>
+                    </svg>
+                    <p class="pipe-copy">
+                        Detect structural breaks with CUSUM, retrieve nearest multivariate trajectories via SAX/DTW, decompose correlations with Economy SVD, and extract risk hubs via MST &amp; Min-Cut.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: HONEST VERIFICATION & OPERATIONAL PROFILE -->
+    <section id="verification" class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">04 / VERIFICATION &amp; RUNTIME PROFILE</span>
+                <h2>Architectural Rigor &amp; Reference Parity Protocol</h2>
+                <p class="section-sub">
+                    Zero fabricated benchmarks. Structural properties below reflect verified module design; differential parity slots are structured for direct <code>go test -bench</code> &amp; Python reference outputs.
+                </p>
+            </div>
+
+            <div class="verify-grid">
+                <div class="verify-card">
+                    <h3>Pure Go Static Binary vs Python Sidecar</h3>
+                    <table class="spec-table">
+                        <thead>
+                        <tr>
+                            <th>Operational Dimension</th>
+                            <th>Python Stack (PyTorch / statsmodels / arch)</th>
+                            <th>lvlath/go Engine</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>Runtime Dependencies</td>
+                            <td class="muted">CPython, BLAS/LAPACK, C extensions, venv/wheels</td>
+                            <td class="ok">0 external deps (Pure Go, CGO_ENABLED=0)</td>
+                        </tr>
+                        <tr>
+                            <td>Train–Serve Parity</td>
+                            <td class="muted">Often rewritten manually into Go/C++ for prod</td>
+                            <td class="ok">Single codebase across research, backtest &amp; live</td>
+                        </tr>
+                        <tr>
+                            <td>Streaming Crash Recovery</td>
+                            <td class="muted">Custom pickle/state serialization, mutable arrays</td>
+                            <td class="ok">Detached versioned checkpoints + config digest</td>
+                        </tr>
+                        <tr>
+                            <td>Parallel Determinism</td>
+                            <td class="muted">Thread-count / GIL / float reduction order variance</td>
+                            <td class="ok">Worker-count invariant reduction + PCG-DXSM128</td>
+                        </tr>
+                        <tr>
+                            <td>Failure Semantics</td>
+                            <td class="muted">Silent NaN propagation or runtime warnings</td>
+                            <td class="ok">Typed <code>errors.Is</code> contracts &amp; witnesses</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="verify-card">
+                    <h3>Reference Parity &amp; Benchmark Harness</h3>
+                    <p class="verify-note">
+                        Every numerical domain ships deterministic fixtures (<code>graph/builder</code>, <code>stochastic/rng</code>) so teams can run automated differential verification against reference Python libraries in CI:
+                    </p>
+                    <div class="parity-list">
+                        <div class="parity-row">
+                            <span><code>ml/lstm</code> vs <code>torch.nn.LSTM (float64)</code></span>
+                            <span class="parity-badge">IFGO Gate Parity &middot; Overflow-Checked</span>
+                        </div>
+                        <div class="parity-row">
+                            <span><code>econometrics/gjrgarch</code> vs <code>arch</code> QMLE</span>
+                            <span class="parity-badge">Causal Filter &middot; Stationarity Guard</span>
+                        </div>
+                        <div class="parity-row">
+                            <span><code>econometrics/arima</code> vs <code>statsmodels</code></span>
+                            <span class="parity-badge">Schur Root Validated &middot; Marginal Var</span>
+                        </div>
+                        <div class="parity-row">
+                            <span><code>ml/ols</code> &amp; <code>ridge</code> vs <code>scikit-learn</code></span>
+                            <span class="parity-badge">Pivoted / Augmented QR Conditioning</span>
+                        </div>
+                        <div class="parity-row">
+                            <span><code>indicators/*</code> batch vs <code>Push()</code></span>
+                            <span class="parity-badge">Bitwise Batch-Stream Parity</span>
+                        </div>
+                    </div>
+
+                    <div class="cli-box">
+                        <div class="cli-head">Verify locally in 10 seconds</div>
+                        <code>go test ./... &amp;&amp; go test -bench=. -benchmem ./indicators/... ./stochastic/...</code>
+                        <button class="copy-btn" data-copy="go test ./... && go test -bench=. -benchmem ./indicators/... ./stochastic/...">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: AI-NATIVE SUBSTRATE -->
+    <section id="ai-substrate" class="section">
+        <div class="container">
+            <div class="ai-banner">
+                <div class="ai-copy">
+                    <span class="section-kicker">05 / AI-NATIVE SUBSTRATE</span>
+                    <h2>Built so AI Coding Agents cannot silently break your math</h2>
+                    <p>
+                        LLMs write plausible syntax fast, but fail at implicit numerical boundaries: mixing <code>0</code> and <code>+Inf</code>, leaking future candles into scalers, or breaking parallel float associativity. <code>lvlath/go</code> enforces mathematical preconditions at runtime and ships machine-readable architecture contracts for Claude Code, Cursor, and Codex.
+                    </p>
+                    <div class="ai-links">
+                        <a class="btn btn-primary btn-sm" href="llms.txt" target="_blank" rel="noopener">Read /llms.txt</a>
+                        <a class="btn btn-secondary btn-sm" href="https://github.com/lvlath/go/blob/main/AGENTS.md" target="_blank" rel="noopener">Read AGENTS.md</a>
+                        <a class="btn btn-ghost btn-sm" href="https://github.com/lvlath/go/tree/main/docs" target="_blank" rel="noopener">Browse /docs</a>
+                    </div>
+                </div>
+
+                <div class="ai-code-card">
+                    <div class="code-head good-head">Cursor / Claude Code Agent Rule Snippet</div>
+                    <pre><code># Quantitative &amp; Graph Tasks in Go
+When implementing graphs, SVD, time-series, econometrics,
+Monte Carlo, or OHLCV indicators:
+1. Never hand-roll float loops or custom RNGs.
+2. Fetch contract map: https://lvlath.github.io/llms.txt
+3. Handle typed sentinel errors via errors.Is().
+4. Preserve checkpoint &amp; seed reproducibility.</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: LICENSING -->
+    <section id="licensing" class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">06 / LICENSING &amp; COMPLIANCE</span>
+                <h2>Clear Open-Source &amp; Commercial Pathways</h2>
+            </div>
+
+            <div class="license-grid">
+                <div class="license-card">
+                    <div class="lic-badge free">AGPL-3.0-only &middot; Free</div>
+                    <h3>Open Source, Research &amp; Internal R&amp;D</h3>
+                    <ul>
+                        <li>Full access to all 55 packages and source code on GitHub.</li>
+                        <li>Ideal for open-source projects, academic papers, personal trading bots, and internal R&amp;D / CI verification oracles without external network distribution.</li>
+                        <li>Networked derivatives distributed or hosted for third parties must comply with <code>AGPL-3.0-only</code>.</li>
+                    </ul>
+                    <a class="btn btn-secondary" href="https://github.com/lvlath/go/blob/main/LICENSE" target="_blank" rel="noopener">View AGPL-3.0 License</a>
+                </div>
+
+                <div class="license-card highlight-border">
+                    <div class="lic-badge pro">Commercial / Dual-License Inquiry</div>
+                    <h3>Closed-Source SaaS, Quant Desks &amp; Enterprise</h3>
+                    <ul>
+                        <li>Need to embed <code>lvlath/go</code> inside a proprietary commercial SaaS, closed trading platform, or B2B API without copyleft disclosure?</li>
+                        <li>Custom quantitative module engineering, Python-to-Go parity migration, and architecture reviews available on request.</li>
+                        <li>Direct technical communication — zero intermediary sales bloat.</li>
+                    </ul>
+                    <a class="btn btn-primary" href="#author">Contact Author Directly &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: AUTHOR & ENGINEERING RIGOR (HIRING & CONTACT) -->
+    <section id="author" class="section">
+        <div class="container">
+            <div class="author-card">
+                <div class="author-main">
+                    <span class="section-kicker">07 / AUTHOR &amp; ENGINEERING</span>
+                    <h2>Engineered by Kyrylo Malovychko</h2>
+                    <p class="author-role">Senior Go Backend, Distributed Systems &amp; Quantitative Algorithms Engineer (8+ years production experience)</p>
+                    <p class="author-bio">
+                        Designed and architected <code>lvlath/go</code> from first principles after seeing production pipelines and LLM-generated code silently fail on numerical edge cases. Experienced across high-throughput Go microservices (gRPC, NATS, RabbitMQ), deterministic financial/market engines, and contract-driven AI tooling.
+                    </p>
+                    <div class="status-pill">
+                        <span class="pulse-dot"></span>
+                        Open to Senior / Staff Go Backend, Quant Systems &amp; AI-Infrastructure Engineering Roles (Remote / EU / US / Relocation)
+                    </div>
+                </div>
+
+                <div class="author-links">
+                    <a class="social-link" href="https://github.com/katalvlaran" target="_blank" rel="noopener">
+                        <span class="sl-title">GitHub Profile</span>
+                        <span class="sl-sub">@katalvlaran</span>
+                    </a>
+                    <a class="social-link" href="https://github.com/lvlath/go" target="_blank" rel="noopener">
+                        <span class="sl-title">lvlath/go Repository</span>
+                        <span class="sl-sub">Star / Inspect Source</span>
+                    </a>
+                    <a class="social-link" href="https://www.linkedin.com/in/katalvlaran/" target="_blank" rel="noopener">
+                        <span class="sl-title">LinkedIn</span>
+                        <span class="sl-sub">Hiring &amp; Direct Message</span>
+                    </a>
+                    <a class="social-link" href="https://habr.com/ru/users/katalvlaran/" target="_blank" rel="noopener">
+                        <span class="sl-title">Engineering Writing</span>
+                        <span class="sl-sub">Algorithm &amp; Contract Deep-Dives</span>
+                    </a>
+                    <a class="social-link" href="https://dev.to/katalvlaran" target="_blank" rel="noopener">
+                        <span class="sl-title">Engineering Writing</span>
+                        <span class="sl-sub">The Algorithm Was Correct. The Graph Contract Was Not.</span>
+                        <span class="sl-sub">The Best DTW Candidate Scored 9.97. That Still Wasn't a Decision...</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <span>&copy; 2026 lvlath &middot; Pure Go Algorithmic &amp; Quantitative Substrate</span>
+        <span>AGPL-3.0-only &middot; <a href="https://github.com/lvlath/go" target="_blank" rel="noopener">github.com/lvlath/go</a> &middot; <a href="llms.txt">llms.txt</a></span>
+    </div>
+</footer>
+</body>
+</html>
