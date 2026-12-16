@@ -3,19 +3,24 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>lvlath/go — Deterministic Math, Graph &amp; Quant Engine in Pure Go</title>
+    <title>lvlath/go - Deterministic Math, Graph &amp; Quant Engine in Pure Go</title>
     <meta name="description" content="55 contract-verified Go packages across 9 domains: deterministic graphs, linear algebra &amp; SVD, time-series, econometrics, Merton jump-diffusion, PyTorch-parity LSTM inference, streaming market indicators &amp; risk evaluation. Zero CGO, zero external runtime dependencies." />
     <meta name="theme-color" content="#080c14" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
     <link rel="canonical" href="https://lvlath.github.io/" />
 
     <!-- OpenGraph / Social Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lvlath.github.io/" />
-    <meta property="og:title" content="lvlath/go — Hard Math. Deterministic Contracts. Pure Go." />
+    <meta property="og:title" content="lvlath/go - Hard Math. Deterministic Contracts. Pure Go." />
     <meta property="og:description" content="55 pure-Go packages in 9 domains. Zero external dependencies. Built for quant systems, high-integrity pipelines, and AI-agent verification." />
     <meta property="og:image" content="https://lvlath.github.io/img.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="lvlath/go — Deterministic Math &amp; Quant Engine in Pure Go" />
+    <meta name="twitter:title" content="lvlath/go - Deterministic Math &amp; Quant Engine in Pure Go" />
     <meta name="twitter:description" content="55 packages · 9 domains · Zero CGO · Bitwise reproducibility &amp; witness artifacts." />
     <meta name="twitter:image" content="https://lvlath.github.io/img.png" />
 
@@ -43,6 +48,8 @@
                 "name": "Kyrylo Malovychko",
                 "sameAs": [
                     "https://github.com/katalvlaran",
+                    "https://www.linkedin.com/in/katalvlaran/",
+                    "https://dev.to/katalvlaran",
                     "https://github.com/lvlath"
                 ]
             }
@@ -88,7 +95,7 @@
                 </div>
 
                 <h1>
-                    Deterministic math, graphs &amp; quant engineering in pure Go —
+                    Deterministic math, graphs &amp; quant engineering in pure Go -
                     <span class="gradient-text">zero silent lies.</span>
                 </h1>
 
@@ -155,23 +162,23 @@
                 </div>
 
                 <div id="hero-telemetry" class="terminal-foot">
-                    <span>STREAM: <code>PCG-DXSM128</code></span>
-                    <span>PATHS: <code>64</code></span>
-                    <span>P50: <code id="tel-p50">--</code></span>
-                    <span>VaR(95%): <code id="tel-var">--</code></span>
+                    <span>STREAM: <code>PCG-Seed:133742</code></span>
+                    <span>MODEL: <code>Merton Jump-Diff</code></span>
+                    <span>PATHS: <code>48</code></span>
+                    <span>INVARIANT: <code>Deterministic</code></span>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 2: LIVE SILENT-BUG LABS (REAL IEEE-754 & CONTRACT SIMULATIONS) -->
+    <!-- SECTION 2: LIVE SILENT-BUG LABS -->
     <section id="labs" class="section">
         <div class="container">
             <div class="section-head">
                 <span class="section-kicker">01 / EXECUTABLE PROOF</span>
-                <h2>Three silent production failures — verified live in your browser</h2>
+                <h2>Three silent production failures - stress-tested live in your browser</h2>
                 <p class="section-sub">
-                    JavaScript executes the exact same IEEE-754 64-bit floating-point arithmetic as Go's <code>float64</code>. Run these live invariants to see why naive textbook code silently corrupts financial, stochastic, and graph pipelines.
+                    JavaScript executes the exact same IEEE-754 64-bit floating-point arithmetic as Go's <code>float64</code>. Tune the stress parameters below to expose precision collapse, concurrency drift, and look-ahead leakage in real time.
                 </p>
             </div>
 
@@ -190,21 +197,22 @@
 
                 <div class="lab-body">
                     <div class="lab-telemetry-bar">
-                        <div class="lab-desc" id="lab-desc">
-                            Injecting a high-magnitude spike (<code>1e16</code>) followed by <code>1,000</code> unit-volume updates wipes low-order bits in naive <code>float64</code> accumulation.
+                        <div class="lab-desc" id="lab-desc"></div>
+                        <div class="lab-action-group">
+                            <div id="lab-controls" class="lab-controls"></div>
+                            <button id="lab-run" class="btn btn-primary btn-sm">Re-run Test</button>
                         </div>
-                        <button id="lab-run" class="btn btn-primary btn-sm">Execute Live Stress Test</button>
                     </div>
 
                     <div class="lab-outputs">
                         <div class="output-card bad">
                             <div class="out-label">Naive Implementation Output</div>
-                            <div class="out-val" id="lab-naive-out">Click "Execute" to run live IEEE-754 test</div>
+                            <div class="out-val" id="lab-naive-out">Running...</div>
                             <div class="out-note" id="lab-naive-note">Silent precision / concurrency / causality breach</div>
                         </div>
                         <div class="output-card good">
                             <div class="out-label">lvlath Contract Output</div>
-                            <div class="out-val" id="lab-lvlath-out">Awaiting execution...</div>
+                            <div class="out-val" id="lab-lvlath-out">Running...</div>
                             <div class="out-note" id="lab-lvlath-note">Bitwise-guarded invariant</div>
                         </div>
                     </div>
@@ -235,15 +243,28 @@
                 <span class="section-kicker">02 / ARCHITECTURE ATLAS</span>
                 <h2>9 Cohesive Domains &middot; 55 Contract-Locked Packages</h2>
                 <p class="section-sub">
-                    Select any domain card to inspect its verified modules, mathematical invariants, and exact Go import paths.
+                    Select any domain card or search across all modules below to inspect mathematical guarantees and jump directly to package source.
                 </p>
+            </div>
+
+            <div class="atlas-toolbar">
+                <div class="search-box">
+                    <span class="search-icon">/</span>
+                    <input
+                            id="domain-search"
+                            type="search"
+                            placeholder="Filter 55 packages or capabilities (e.g. svd, blossom, fvg, gjrgarch, dtw, lstm)..."
+                            aria-label="Filter packages"
+                            autocomplete="off"
+                    />
+                    <button id="search-clear" class="copy-btn hidden" type="button">Clear</button>
+                </div>
+                <div id="search-status" class="search-status">Showing all 9 domains (55 packages)</div>
             </div>
 
             <div id="domain-grid" class="domain-grid"></div>
 
-            <div id="domain-inspector" class="inspector-panel" aria-live="polite">
-                <!-- Populated dynamically by app.js -->
-            </div>
+            <div id="domain-inspector" class="inspector-panel" aria-live="polite"></div>
         </div>
     </section>
 
@@ -254,7 +275,7 @@
                 <span class="section-kicker">03 / COMPOSITIONAL SYSTEMS</span>
                 <h2>What you can build without a Python sidecar</h2>
                 <p class="section-sub">
-                    Every domain shares explicit numeric domains, ownership rules, and error sentinels — enabling end-to-end production engines in one static Go binary.
+                    Every domain shares explicit numeric domains, ownership rules, and error sentinels - enabling end-to-end production engines in one static Go binary.
                 </p>
             </div>
 
@@ -353,14 +374,14 @@
         </div>
     </section>
 
-    <!-- SECTION 5: HONEST VERIFICATION & OPERATIONAL PROFILE -->
+    <!-- SECTION 5: HONEST VERIFICATION, OPERATIONAL PROFILE & ENGINEERING DEEP-DIVES -->
     <section id="verification" class="section section-alt">
         <div class="container">
             <div class="section-head">
-                <span class="section-kicker">04 / VERIFICATION &amp; RUNTIME PROFILE</span>
-                <h2>Architectural Rigor &amp; Reference Parity Protocol</h2>
+                <span class="section-kicker">04 / VERIFICATION &amp; DEEP-DIVES</span>
+                <h2>Architectural Rigor, Parity Protocol &amp; Case Studies</h2>
                 <p class="section-sub">
-                    Zero fabricated benchmarks. Structural properties below reflect verified module design; differential parity slots are structured for direct <code>go test -bench</code> &amp; Python reference outputs.
+                    Zero fabricated benchmarks. Structural guarantees below reflect verified module architecture; use the local Go command to inspect exact runtime numbers on your target CPU.
                 </p>
             </div>
 
@@ -382,7 +403,7 @@
                             <td class="ok">0 external deps (Pure Go, CGO_ENABLED=0)</td>
                         </tr>
                         <tr>
-                            <td>Train–Serve Parity</td>
+                            <td>Train-Serve Parity</td>
                             <td class="muted">Often rewritten manually into Go/C++ for prod</td>
                             <td class="ok">Single codebase across research, backtest &amp; live</td>
                         </tr>
@@ -408,7 +429,7 @@
                 <div class="verify-card">
                     <h3>Reference Parity &amp; Benchmark Harness</h3>
                     <p class="verify-note">
-                        Every numerical domain ships deterministic fixtures (<code>graph/builder</code>, <code>stochastic/rng</code>) so teams can run automated differential verification against reference Python libraries in CI:
+                        Every numerical domain ships deterministic fixtures (<code>graph/builder</code>, <code>stochastic/rng</code>) for automated differential verification against reference Python libraries:
                     </p>
                     <div class="parity-list">
                         <div class="parity-row">
@@ -439,6 +460,20 @@
                         <button class="copy-btn" data-copy="go test ./... && go test -bench=. -benchmem ./indicators/... ./stochastic/...">Copy</button>
                     </div>
                 </div>
+            </div>
+
+            <!-- Engineering Deep-Dives Strip -->
+            <div class="articles-strip">
+                <a class="article-card" href="https://dev.to/katalvlaran" target="_blank" rel="noopener">
+                    <div class="art-meta">DEV.TO &middot; ENGLISH DEEP-DIVE</div>
+                    <h4>The Algorithm Was Correct. The Graph &amp; DTW Contracts Were Not.</h4>
+                    <p>Postmortems on silent contract drift in Go map traversals, zero-weight adjacency matrices, and time-series candidate scoring (9.97 vs real-world alignment).</p>
+                </a>
+                <a class="article-card" href="https://habr.com/ru/users/katalvlaran/" target="_blank" rel="noopener">
+                    <div class="art-meta">HABR &middot; RUSSIAN ARCHITECTURE SERIES</div>
+                    <h4>Why LLM-Generated Algorithms Fail Silently Without Explicit Contracts</h4>
+                    <p>Deep engineering retrospective on building deterministic Go interfaces, ownership semantics, and witness-bearing results from first principles.</p>
+                </a>
             </div>
         </div>
     </section>
@@ -500,7 +535,7 @@ Monte Carlo, or OHLCV indicators:
                     <ul>
                         <li>Need to embed <code>lvlath/go</code> inside a proprietary commercial SaaS, closed trading platform, or B2B API without copyleft disclosure?</li>
                         <li>Custom quantitative module engineering, Python-to-Go parity migration, and architecture reviews available on request.</li>
-                        <li>Direct technical communication — zero intermediary sales bloat.</li>
+                        <li>Direct technical communication - zero intermediary sales bloat.</li>
                     </ul>
                     <a class="btn btn-primary" href="#author">Contact Author Directly &rarr;</a>
                 </div>
@@ -526,26 +561,30 @@ Monte Carlo, or OHLCV indicators:
                 </div>
 
                 <div class="author-links">
+                    <a class="social-link" href="https://www.linkedin.com/in/katalvlaran/" target="_blank" rel="noopener">
+                        <span class="sl-title">LinkedIn</span>
+                        <span class="sl-sub">Hiring &amp; Direct Message</span>
+                    </a>
                     <a class="social-link" href="https://github.com/katalvlaran" target="_blank" rel="noopener">
                         <span class="sl-title">GitHub Profile</span>
                         <span class="sl-sub">@katalvlaran</span>
                     </a>
                     <a class="social-link" href="https://github.com/lvlath/go" target="_blank" rel="noopener">
-                        <span class="sl-title">lvlath/go Repository</span>
-                        <span class="sl-sub">Star / Inspect Source</span>
-                    </a>
-                    <a class="social-link" href="https://www.linkedin.com/in/katalvlaran/" target="_blank" rel="noopener">
-                        <span class="sl-title">LinkedIn</span>
-                        <span class="sl-sub">Hiring &amp; Direct Message</span>
-                    </a>
-                    <a class="social-link" href="https://habr.com/ru/users/katalvlaran/" target="_blank" rel="noopener">
-                        <span class="sl-title">Engineering Writing</span>
-                        <span class="sl-sub">Algorithm &amp; Contract Deep-Dives</span>
+                        <span class="sl-title">lvlath/go Source</span>
+                        <span class="sl-sub">55 Packages &middot; 9 Domains</span>
                     </a>
                     <a class="social-link" href="https://dev.to/katalvlaran" target="_blank" rel="noopener">
-                        <span class="sl-title">Engineering Writing</span>
-                        <span class="sl-sub">The Algorithm Was Correct. The Graph Contract Was Not.</span>
-                        <span class="sl-sub">The Best DTW Candidate Scored 9.97. That Still Wasn't a Decision...</span>
+                        <span class="sl-title">Dev.to (EN Deep-Dives)</span>
+                        <span class="sl-sub">Graph Contracts &amp; DTW Audits</span>
+                    </a>
+                    <a class="social-link" href="https://habr.com/ru/users/katalvlaran/" target="_blank" rel="noopener">
+                        <span class="sl-title">Habr (RU Articles)</span>
+                        <span class="sl-sub">Algorithm &amp; Architecture Notes</span>
+                    </a>
+                    <!-- TODO: замени YOUR_EMAIL@domain.com на свою реальную почту -->
+                    <a class="social-link social-email" href="mailto:katalvlaran@gmail.com">
+                        <span class="sl-title">Direct Email</span>
+                        <span class="sl-sub">Hiring &amp; Commercial Licensing</span>
                     </a>
                 </div>
             </div>

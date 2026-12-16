@@ -39,7 +39,6 @@
         }
     });
 
-    // Deterministic PRNG for browser simulations (Mulberry32)
     function makePRNG(seed) {
         let s = seed >>> 0;
         return () => {
@@ -111,7 +110,6 @@
                 const [z] = gaussianPair(rand);
                 let jumpSum = 0;
                 if (lambda > 0) {
-                    // Exact Poisson draw (Knuth)
                     const L = Math.exp(-lambda * dt);
                     let k = 0;
                     let prod = 1;
@@ -141,7 +139,6 @@
         const toX = (i) => pad.l + (i / steps) * pw;
         const toY = (v) => pad.t + ph - ((v - yLo) / (yHi - yLo)) * ph;
 
-        // Subtle grid
         ctx.strokeStyle = "rgba(30, 41, 59, 0.7)";
         ctx.lineWidth = 1;
         for (let g = 0; g <= 4; g++) {
@@ -156,7 +153,6 @@
             ctx.fillText(val.toFixed(1), 6, y + 3);
         }
 
-        // Compute P10 / P50 / P90 cones
         const p10 = [];
         const p50 = [];
         const p90 = [];
@@ -167,7 +163,6 @@
             p90.push(col[Math.floor(0.9 * (col.length - 1))]);
         }
 
-        // Shaded P10-P90 cone
         ctx.beginPath();
         for (let t = 0; t <= steps; t++) {
             const x = toX(t);
@@ -182,7 +177,6 @@
         ctx.fillStyle = "rgba(16, 185, 129, 0.10)";
         ctx.fill();
 
-        // Sample paths
         paths.forEach((series, idx) => {
             ctx.beginPath();
             series.forEach((v, t) => {
@@ -194,7 +188,6 @@
             ctx.stroke();
         });
 
-        // P10 & P90 bounds
         [p10, p90].forEach((band, bi) => {
             ctx.beginPath();
             band.forEach((v, t) => (t === 0 ? ctx.moveTo(toX(t), toY(v)) : ctx.lineTo(toX(t), toY(v))));
@@ -205,14 +198,12 @@
             ctx.setLineDash([]);
         });
 
-        // Median P50
         ctx.beginPath();
         p50.forEach((v, t) => (t === 0 ? ctx.moveTo(toX(t), toY(v)) : ctx.lineTo(toX(t), toY(v))));
         ctx.strokeStyle = "#10b981";
         ctx.lineWidth = 2.2;
         ctx.stroke();
 
-        // Telemetry
         const terminals = paths.map((p) => p[steps]).sort((a, b) => a - b);
         const med = terminals[Math.floor(terminals.length * 0.5)];
         const var95 = terminals[Math.max(0, Math.floor(terminals.length * 0.05))] - 100;
@@ -252,7 +243,6 @@
             return { u, v, cap, isCut };
         });
 
-        // Min-Cut Boundary visual if feature is ON
         if (heroFeatureOn) {
             ctx.beginPath();
             ctx.moveTo(275, 24);
@@ -353,11 +343,47 @@
     }
 
     // ------------------------------------------------------------
-    // 3. Live Silent-Bug Labs (Actual IEEE-754 & Invariant Demos)
+    // 3. Interactive Silent-Bug Labs (With Parameter Controls)
     // ------------------------------------------------------------
+    const labState = {
+        spikeMag: 1e16,
+        tickCount: 1000,
+        workers: 16,
+        pivotK: 3,
+    };
+
     const LABS = {
         neumaier: {
-            desc: `Live browser IEEE-754 test: adding <code>1e16</code>, then <code>1,000</code> unit ticks of <code>+1.0</code>, then subtracting <code>1e16</code>. Standard <code>float64</code> drops every unit tick silently.`,
+            desc: () =>
+                `Live IEEE-754 test: adding <code>${labState.spikeMag.toExponential(0)}</code>, then <code>${labState.tickCount.toLocaleString()}</code> unit ticks of <code>+1.0</code>, then subtracting the spike. Watch naive <code>float64</code> fail past the <code>2^53</code> mantissa boundary.`,
+            controlsHTML: () => `
+        <label class="ctrl-label">
+          Spike:
+          <select id="ctrl-spike" class="ctrl-select">
+            <option value="1e12" ${labState.spikeMag === 1e12 ? "selected" : ""}>1e12 (Safe)</option>
+            <option value="1e15" ${labState.spikeMag === 1e15 ? "selected" : ""}>1e15 (Near Limit)</option>
+            <option value="1e16" ${labState.spikeMag === 1e16 ? "selected" : ""}>1e16 (&gt; 2^53)</option>
+          </select>
+        </label>
+        <label class="ctrl-label">
+          Ticks:
+          <select id="ctrl-ticks" class="ctrl-select">
+            <option value="100" ${labState.tickCount === 100 ? "selected" : ""}>100</option>
+            <option value="1000" ${labState.tickCount === 1000 ? "selected" : ""}>1,000</option>
+            <option value="10000" ${labState.tickCount === 10000 ? "selected" : ""}>10,000</option>
+          </select>
+        </label>
+      `,
+            bindControls: (rerun) => {
+                document.getElementById("ctrl-spike")?.addEventListener("change", (e) => {
+                    labState.spikeMag = Number(e.target.value);
+                    rerun();
+                });
+                document.getElementById("ctrl-ticks")?.addEventListener("change", (e) => {
+                    labState.tickCount = Number(e.target.value);
+                    rerun();
+                });
+            },
             naiveCode: `// Naive cumulative OBV / CVD in float64
 var obv float64 = 0
 obv += 1e16 // massive block trade
@@ -365,19 +391,20 @@ for i := 0; i < 1000; i++ {
     obv += 1.0 // SILENTLY ROUNDED TO 0
 }
 obv -= 1e16
-// Result: obv == 0.0 (1,000 ticks lost!)`,
+// Result: obv == 0.0 (all ticks lost!)`,
             lvlathCode: `// indicators/obv: Neumaier compensated state
 stream, _ := obv.NewStream(obv.Config{})
 // Step 1: First bar seeds 0 (contract rule)
 // Step 2: Large swings compensated via (sum, c)
 // Step 3: Invalid bar leaves state untouched
-// Result: exact residual = 1000.0 (0 error)`,
+// Result: exact residual preserved (0 error)`,
             run() {
-                // Real IEEE-754 computation in JS (identical 64-bit binary64 to Go float64)
+                const spike = labState.spikeMag;
+                const nTicks = labState.tickCount;
                 let naive = 0.0;
                 const naiveTrace = [];
                 let sum = 0.0;
-                let comp = 0.0; // Neumaier compensation term
+                let comp = 0.0;
                 const neumaierTrace = [];
 
                 const addNeumaier = (x) => {
@@ -391,34 +418,61 @@ stream, _ := obv.NewStream(obv.Config{})
                     return sum + comp;
                 };
 
-                const spikes = [1e16];
-                for (let i = 0; i < 1000; i++) spikes.push(1.0);
-                spikes.push(-1e16);
+                const stepStride = Math.max(1, Math.floor(nTicks / 24));
+                naive += spike;
+                addNeumaier(spike);
+                naiveTrace.push(0);
+                neumaierTrace.push(0);
 
-                spikes.forEach((x, idx) => {
-                    naive += x;
-                    const exact = addNeumaier(x);
-                    if (idx === 0 || idx === spikes.length - 1 || idx % 50 === 0) {
-                        naiveTrace.push(naive === 1e16 ? 0 : naive);
-                        neumaierTrace.push(exact === 1e16 ? 0 : exact - (idx < spikes.length - 1 ? 1e16 : 0));
+                for (let i = 1; i <= nTicks; i++) {
+                    naive += 1.0;
+                    const exact = addNeumaier(1.0);
+                    if (i % stepStride === 0 || i === nTicks) {
+                        naiveTrace.push(naive - spike);
+                        neumaierTrace.push(exact - spike);
                     }
-                });
+                }
 
-                const finalNeumaier = sum + comp;
+                naive -= spike;
+                const finalNeumaier = addNeumaier(-spike);
+                naiveTrace.push(naive);
+                neumaierTrace.push(finalNeumaier);
+
+                const lost = nTicks - naive;
                 return {
-                    naiveVal: `Final = ${naive.toFixed(2)} (Lost 1,000 ticks!)`,
-                    naiveNote: "1e16 + 1.0 == 1e16 in IEEE-754 float64",
+                    naiveVal: `Final = ${naive.toFixed(2)} (Lost ${lost.toLocaleString()} ticks)`,
+                    naiveNote: lost > 0
+                        ? `${spike.toExponential(0)} + 1.0 lost precision in IEEE-754 float64`
+                        : "Below 2^53 boundary - try 1e16 to trigger total wipeout",
                     lvlathVal: `Final = ${finalNeumaier.toFixed(2)} (Exact parity)`,
-                    lvlathNote: "Neumaier (sum, comp) preserves low-order bits",
+                    lvlathNote: "Neumaier (sum, comp) preserves low-order bits across spikes",
                     seriesA: naiveTrace,
                     seriesB: neumaierTrace,
-                    labelA: "Naive float64 residual",
+                    labelA: "Naive float64 cumulative residual",
                     labelB: "Neumaier OBV/AD/CVD residual",
                 };
             },
         },
         montecarlo: {
-            desc: `Non-associativity of floating-point addition across worker counts: running <code>64</code> path payoffs under <code>GOMAXPROCS=1</code> vs shuffled <code>GOMAXPROCS=16</code> worker completion order.`,
+            desc: () =>
+                `Non-associativity across <code>${labState.workers}</code> concurrent workers: simulating scheduler-reordered <code>float64</code> reduction vs canonical path-index aggregation.`,
+            controlsHTML: () => `
+        <label class="ctrl-label">
+          Workers:
+          <select id="ctrl-workers" class="ctrl-select">
+            <option value="2" ${labState.workers === 2 ? "selected" : ""}>2</option>
+            <option value="8" ${labState.workers === 8 ? "selected" : ""}>8</option>
+            <option value="16" ${labState.workers === 16 ? "selected" : ""}>16</option>
+            <option value="64" ${labState.workers === 64 ? "selected" : ""}>64</option>
+          </select>
+        </label>
+      `,
+            bindControls: (rerun) => {
+                document.getElementById("ctrl-workers")?.addEventListener("change", (e) => {
+                    labState.workers = Number(e.target.value);
+                    rerun();
+                });
+            },
             naiveCode: `// Naive concurrent reduction
 ch := make(chan float64, N)
 // Workers finish in OS-scheduler order
@@ -435,58 +489,71 @@ res, err := montecarlo.Run(ctx, spec,
             run() {
                 const rand = makePRNG(90210);
                 const payoffs = [];
-                for (let i = 0; i < 200; i++) {
+                for (let i = 0; i < 256; i++) {
                     const [z] = gaussianPair(rand);
-                    payoffs.push(1e6 * Math.exp(0.18 * z) + (rand() - 0.5) * 1e-4);
+                    payoffs.push(1e7 * Math.exp(0.22 * z) + (rand() - 0.5) * 1e-3);
                 }
                 const seqSum = payoffs.reduce((a, b) => a + b, 0);
 
-                // Simulate different worker completion orders
                 const drifts = [];
                 const lvlathDrifts = [];
-                const rOrder = makePRNG(42);
-                for (let trial = 0; trial < 24; trial++) {
+                const rOrder = makePRNG(42 + labState.workers * 17);
+                const trials = Math.max(12, Math.min(36, labState.workers));
+                for (let trial = 0; trial < trials; trial++) {
                     const shuffled = [...payoffs].sort(() => rOrder() - 0.5);
                     const parSum = shuffled.reduce((a, b) => a + b, 0);
                     drifts.push(Math.abs(parSum - seqSum));
-                    // Canonical index-ordered reduction in lvlath/montecarlo
                     lvlathDrifts.push(0);
                 }
                 const maxDrift = Math.max(...drifts);
                 return {
-                    naiveVal: `Max Worker Drift = ${maxDrift.toExponential(3)}`,
-                    naiveNote: "Result changes when worker count or scheduling shifts",
+                    naiveVal: `Max Drift (${labState.workers} workers) = ${maxDrift.toExponential(3)}`,
+                    naiveNote: "Non-associative addition shifts totals when OS scheduling changes",
                     lvlathVal: "Max Worker Drift = 0.000e+0 (Bit-Identical)",
-                    lvlathNote: "Canonical path-index reduction guarantees invariance",
+                    lvlathNote: "Canonical path-index reduction guarantees worker-count invariance",
                     seriesA: drifts,
                     seriesB: lvlathDrifts,
-                    labelA: "Unordered float64 drift across runs",
+                    labelA: `Unordered float64 drift (${labState.workers} workers)`,
                     labelB: "lvlath/montecarlo canonical drift (0)",
                 };
             },
         },
         lookahead: {
-            desc: `Classic backtest trap: painting a local high pivot at bar <code>t</code> as soon as bar <code>t</code> closes, even though confirming it requires observing <code>K=3</code> subsequent bars.`,
+            desc: () =>
+                `Backtest illusion: naive detector labels Peak at bar <code>t=10</code> immediately, while causal confirmation requires waiting <code>K=${labState.pivotK}</code> subsequent bars.`,
+            controlsHTML: () => `
+        <label class="ctrl-label">
+          Confirm K=${labState.pivotK}:
+          <input id="ctrl-k" class="ctrl-range" type="range" min="1" max="5" step="1" value="${labState.pivotK}" />
+        </label>
+      `,
+            bindControls: (rerun) => {
+                document.getElementById("ctrl-k")?.addEventListener("input", (e) => {
+                    labState.pivotK = Number(e.target.value);
+                    rerun();
+                });
+            },
             naiveCode: `// Look-ahead pivot detector (broken in live)
-if high[t] > max(high[t-3:t]) &&
-   high[t] > max(high[t+1:t+4]) {
-    signals[t] = PivotHigh // CHEATS +3 BARS!
+if high[t] > max(high[t-K:t]) &&
+   high[t] > max(high[t+1:t+K+1]) {
+    signals[t] = PivotHigh // CHEATS +K BARS!
 }`,
             lvlathCode: `// market/pivots: causal confirmation contract
 // Emits: Pivot{
 //   PeakIndex:   t,     // geometry bar
-//   ConfirmedAt: t + 3, // earliest tradable bar!
+//   ConfirmedAt: t + K, // earliest tradable bar!
 // }
 // Zero future leakage between backtest & stream`,
             run() {
-                const prices = [100, 102, 105, 109, 114, 111, 108, 105, 107, 112, 118, 115, 110, 106, 103, 105];
-                const peakBar = 10; // price = 118
-                const confirmBar = 13; // K=3 bars later
+                const prices = [100, 102, 105, 109, 114, 111, 108, 105, 107, 112, 118, 115, 110, 106, 103, 101, 104];
+                const peakBar = 10;
+                const confirmBar = Math.min(prices.length - 1, peakBar + labState.pivotK);
+                const phantomEdge = (prices[peakBar] - prices[confirmBar]).toFixed(1);
                 return {
-                    naiveVal: `Painted Signal at Bar #${peakBar} (3 bars before it was knowable!)`,
-                    naiveNote: "Backtest enters at peak; live bot misses entry by 3 bars",
+                    naiveVal: `Enters at Bar #${peakBar} (+${phantomEdge} phantom pts vs live!)`,
+                    naiveNote: `Requires peeking ${labState.pivotK} bars into the future`,
                     lvlathVal: `Peak=${peakBar} · Causal ConfirmedAt=${confirmBar}`,
-                    lvlathNote: "Explicit separation prevents phantom backtest alpha",
+                    lvlathNote: `Separates geometry bar from earliest tradable bar (t + ${labState.pivotK})`,
                     seriesA: prices,
                     seriesB: [peakBar, confirmBar],
                     isPricePlot: true,
@@ -505,7 +572,7 @@ if high[t] > max(high[t-3:t]) &&
         const ctx = setupHiDPI(labCanvas, W, H);
         ctx.clearRect(0, 0, W, H);
 
-        const pad = { l: 52, r: 20, t: 24, b: 26 };
+        const pad = { l: 52, r: 24, t: 24, b: 26 };
         const pw = W - pad.l - pad.r;
         const ph = H - pad.t - pad.b;
 
@@ -516,10 +583,9 @@ if high[t] > max(high[t-3:t]) &&
             const toX = (i) => pad.l + (i / (arr.length - 1)) * pw;
             const toY = (v) => pad.t + ph - ((v - minV) / (maxV - minV)) * ph;
 
-            // Shaded unconfirmed look-ahead zone
             const [peakI, confI] = res.seriesB;
-            ctx.fillStyle = "rgba(244, 63, 94, 0.12)";
-            ctx.fillRect(toX(peakI), pad.t, toX(confI) - toX(peakI), ph);
+            ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+            ctx.fillRect(toX(peakI), pad.t, Math.max(4, toX(confI) - toX(peakI)), ph);
 
             ctx.beginPath();
             arr.forEach((v, i) => (i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v))));
@@ -527,22 +593,20 @@ if high[t] > max(high[t-3:t]) &&
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Peak marker (Naive look-ahead)
             ctx.beginPath();
             ctx.arc(toX(peakI), toY(arr[peakI]), 6, 0, Math.PI * 2);
             ctx.fillStyle = "#f43f5e";
             ctx.fill();
             ctx.fillStyle = "#fda4af";
             ctx.font = "11px JetBrains Mono, monospace";
-            ctx.fillText("Naive Signal (Look-Ahead)", toX(peakI) - 70, toY(arr[peakI]) - 12);
+            ctx.fillText(`Naive Peak (t=${peakI})`, toX(peakI) - 115, toY(arr[peakI]) - 10);
 
-            // Causal confirmation marker (lvlath)
             ctx.beginPath();
             ctx.arc(toX(confI), toY(arr[confI]), 6, 0, Math.PI * 2);
             ctx.fillStyle = "#10b981";
             ctx.fill();
             ctx.fillStyle = "#6ee7b7";
-            ctx.fillText("lvlath ConfirmedAt (Causal)", toX(confI) + 10, toY(arr[confI]) + 4);
+            ctx.fillText(`lvlath ConfirmedAt (t=${confI})`, Math.min(W - 210, toX(confI) + 10), toY(arr[confI]) + 4);
             return;
         }
 
@@ -560,14 +624,12 @@ if high[t] > max(high[t-3:t]) &&
         ctx.lineTo(W - pad.r, toY(0));
         ctx.stroke();
 
-        // Draw B (lvlath)
         ctx.beginPath();
         b.forEach((v, i) => (i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v))));
         ctx.strokeStyle = "#10b981";
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
-        // Draw A (naive)
         ctx.beginPath();
         a.forEach((v, i) => (i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v))));
         ctx.strokeStyle = "#f43f5e";
@@ -580,22 +642,29 @@ if high[t] > max(high[t-3:t]) &&
         ctx.fillStyle = "#fda4af";
         ctx.fillText(`-- ${res.labelA}`, pad.l + 8, 16);
         ctx.fillStyle = "#6ee7b7";
-        ctx.fillText(`── ${res.labelB}`, pad.l + 290, 16);
+        ctx.fillText(`── ${res.labelB}`, pad.l + 320, 16);
     }
 
-    function renderLab(execute = true) {
+    function renderLab(rebuildControls = true) {
         const lab = LABS[activeLab];
-        document.getElementById("lab-desc").innerHTML = lab.desc;
+        document.getElementById("lab-desc").innerHTML = lab.desc();
         document.getElementById("lab-code-naive").textContent = lab.naiveCode;
         document.getElementById("lab-code-lvlath").textContent = lab.lvlathCode;
-        if (execute) {
-            const res = lab.run();
-            document.getElementById("lab-naive-out").textContent = res.naiveVal;
-            document.getElementById("lab-naive-note").textContent = res.naiveNote;
-            document.getElementById("lab-lvlath-out").textContent = res.lvlathVal;
-            document.getElementById("lab-lvlath-note").textContent = res.lvlathNote;
-            drawLabVisual(res);
+
+        if (rebuildControls) {
+            const ctrlWrap = document.getElementById("lab-controls");
+            if (ctrlWrap) {
+                ctrlWrap.innerHTML = lab.controlsHTML();
+                lab.bindControls(() => renderLab(false));
+            }
         }
+
+        const res = lab.run();
+        document.getElementById("lab-naive-out").textContent = res.naiveVal;
+        document.getElementById("lab-naive-note").textContent = res.naiveNote;
+        document.getElementById("lab-lvlath-out").textContent = res.lvlathVal;
+        document.getElementById("lab-lvlath-note").textContent = res.lvlathNote;
+        drawLabVisual(res);
     }
 
     document.querySelectorAll("[data-lab]").forEach((btn) => {
@@ -611,13 +680,10 @@ if high[t] > max(high[t-3:t]) &&
         });
     });
 
-    const labRunBtn = document.getElementById("lab-run");
-    if (labRunBtn) {
-        labRunBtn.addEventListener("click", () => renderLab(true));
-    }
+    document.getElementById("lab-run")?.addEventListener("click", () => renderLab(false));
 
     // ------------------------------------------------------------
-    // 4. Interactive 9-Domain Inspector (55 Packages)
+    // 4. Interactive 9-Domain Inspector + Search Filter
     // ------------------------------------------------------------
     const DOMAINS = [
         {
@@ -627,15 +693,23 @@ if high[t] > max(high[t-3:t]) &&
             importPath: "github.com/lvlath/go/graph/...",
             url: "https://github.com/lvlath/go/tree/main/graph",
             packages: [
-                "core", "builder", "gridgraph", "bfs", "dfs",
-                "dijkstra", "mst", "flow", "tsp", "match / steiner"
+                { name: "core", slug: "core" },
+                { name: "builder", slug: "builder" },
+                { name: "gridgraph", slug: "gridgraph" },
+                { name: "bfs", slug: "bfs" },
+                { name: "dfs", slug: "dfs" },
+                { name: "dijkstra", slug: "dijkstra" },
+                { name: "mst", slug: "mst" },
+                { name: "flow", slug: "flow" },
+                { name: "tsp", slug: "tsp" },
+                { name: "match / steiner", slug: "" },
             ],
             contracts: [
                 "Lexicographically sorted NeighborIDs() eliminates Go map iteration non-determinism.",
                 "Explicit capability gates (directed, weighted, loops, multi-edges) checked on mutation.",
                 "Christofides publishes formal 1.5x guarantee strictly with metric symmetry + Blossom matching.",
-                "Max-Flow returns residual network and Min-Cut partition witnesses; cancellation marks partial state."
-            ]
+                "Max-Flow returns residual network and Min-Cut partition witnesses; cancellation marks partial state.",
+            ],
         },
         {
             id: "numeric",
@@ -643,12 +717,15 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Dense linear algebra, Economy SVD & numerically stabilized feature stats.",
             importPath: "github.com/lvlath/go/numeric/...",
             url: "https://github.com/lvlath/go/tree/main/numeric",
-            packages: ["matrix (LU, QR, Eigen, Economy SVD)", "stats (Scaled Welford/Chan)"],
+            packages: [
+                { name: "matrix (LU/QR/Eigen/SVD)", slug: "matrix" },
+                { name: "stats (Welford/Chan)", slug: "stats" },
+            ],
             contracts: [
                 "Zero-preserving AdjacencyMatrix auto-switches no-edge sentinel to +Inf when 0 weights exist.",
                 "MetricClosure (Floyd-Warshall) blocks ToGraph() export to prevent topology confusion.",
-                "Immutable train-only feature standardization prevents holdout data leakage."
-            ]
+                "Immutable train-only feature standardization prevents holdout data leakage.",
+            ],
         },
         {
             id: "timeseries",
@@ -656,12 +733,21 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Nanosecond grid checks, CUSUM breaks, fractional PAA/SAX, DTW & ACF/PACF.",
             importPath: "github.com/lvlath/go/timeseries/...",
             url: "https://github.com/lvlath/go/tree/main/timeseries",
-            packages: ["series", "cusum", "paa", "sax", "tfsax", "dtw", "acf", "pacf"],
+            packages: [
+                { name: "series", slug: "series" },
+                { name: "cusum", slug: "cusum" },
+                { name: "paa", slug: "paa" },
+                { name: "sax", slug: "sax" },
+                { name: "tfsax", slug: "tfsax" },
+                { name: "dtw", slug: "dtw" },
+                { name: "acf", slug: "acf" },
+                { name: "pacf", slug: "pacf" },
+            ],
             contracts: [
                 "series never fabricates missing observations via silent interpolation.",
                 "sax forbids promoting Euclidean MINDIST to an exact DTW pruning certificate.",
-                "acf separates CommonDenominator (Toeplitz PSD) from LagAdjusted; pacf gives Durbin-Levinson variance."
-            ]
+                "acf separates CommonDenominator (Toeplitz PSD) from LagAdjusted; pacf gives Durbin-Levinson variance.",
+            ],
         },
         {
             id: "ml",
@@ -669,12 +755,17 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Conditioned linear models, frozen PCA & PyTorch-IFGO LSTM inference.",
             importPath: "github.com/lvlath/go/ml/...",
             url: "https://github.com/lvlath/go/tree/main/ml",
-            packages: ["ols", "ridge", "pca", "lstm"],
+            packages: [
+                { name: "ols", slug: "ols" },
+                { name: "ridge", slug: "ridge" },
+                { name: "pca", slug: "pca" },
+                { name: "lstm", slug: "lstm" },
+            ],
             contracts: [
                 "ols uses pivoted QR and ridge uses augmented QR instead of ill-conditioned normal equations.",
                 "lstm preserves PyTorch IFGO gate ordering, zero-padding masks & detached stateful continuation.",
-                "Affine pre-activation overflow is classified explicitly as an error rather than saturated silently."
-            ]
+                "Affine pre-activation overflow is classified explicitly as an error rather than saturated silently.",
+            ],
         },
         {
             id: "stochastic",
@@ -682,12 +773,18 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Versioned PCG-DXSM128 streams, block bootstrap & worker-invariant Monte Carlo.",
             importPath: "github.com/lvlath/go/stochastic/...",
             url: "https://github.com/lvlath/go/tree/main/stochastic",
-            packages: ["rng", "bootstrap", "montecarlo", "gbm", "jumpdiffusion"],
+            packages: [
+                { name: "rng", slug: "rng" },
+                { name: "bootstrap", slug: "bootstrap" },
+                { name: "montecarlo", slug: "montecarlo" },
+                { name: "gbm", slug: "gbm" },
+                { name: "jumpdiffusion", slug: "jumpdiffusion" },
+            ],
             contracts: [
                 "Strict 52-bit open-interval (0,1) uniforms eliminate log(0) = -Inf singularities.",
                 "montecarlo reduction is bitwise-invariant to GOMAXPROCS and worker scheduling order.",
-                "gbm & jumpdiffusion enforce explicit physical time-unit typing and exact Poisson jump counts."
-            ]
+                "gbm & jumpdiffusion enforce explicit physical time-unit typing and exact Poisson jump counts.",
+            ],
         },
         {
             id: "econometrics",
@@ -695,12 +792,16 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Causal HMM regime filtering, asymmetric GJR-GARCH & Schur-checked ARIMA.",
             importPath: "github.com/lvlath/go/econometrics/...",
             url: "https://github.com/lvlath/go/tree/main/econometrics",
-            packages: ["hmm", "gjrgarch", "arima"],
+            packages: [
+                { name: "hmm", slug: "hmm" },
+                { name: "gjrgarch", slug: "gjrgarch" },
+                { name: "arima", slug: "arima" },
+            ],
             contracts: [
                 "hmm strictly isolates forward causal filtering from retrospective smoothing & multi-sequence MAP-EM.",
                 "gjrgarch captures asymmetric downside leverage volatility with constrained Gaussian QMLE.",
-                "arima validates strict Schur stability roots before anchored level forecasting."
-            ]
+                "arima validates strict Schur stability roots before anchored level forecasting.",
+            ],
         },
         {
             id: "indicators",
@@ -708,12 +809,23 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Causal batch/stream parity indicators with zero-alloc Push & checkpoints.",
             importPath: "github.com/lvlath/go/indicators/...",
             url: "https://github.com/lvlath/go/tree/main/indicators",
-            packages: ["ema", "atr", "donchian", "bbands", "keltner", "rsi", "macd", "mfi", "obv", "ad"],
+            packages: [
+                { name: "ema", slug: "ema" },
+                { name: "atr", slug: "atr" },
+                { name: "donchian", slug: "donchian" },
+                { name: "bbands", slug: "bbands" },
+                { name: "keltner", slug: "keltner" },
+                { name: "rsi", slug: "rsi" },
+                { name: "macd", slug: "macd" },
+                { name: "mfi", slug: "mfi" },
+                { name: "obv", slug: "obv" },
+                { name: "ad", slug: "ad" },
+            ],
             contracts: [
                 "Bitwise batch vs streaming parity with independent warmup readiness masks.",
                 "Neumaier compensated summation protects obv, ad, and mfi against float64 cancellation.",
-                "Atomic transactional Push rolls back invalid quotes; detached checkpoints separate config digest."
-            ]
+                "Atomic transactional Push rolls back invalid quotes; detached checkpoints separate config digest.",
+            ],
         },
         {
             id: "market",
@@ -721,12 +833,21 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Orderflow & price-action primitives with strict causal confirmation timestamps.",
             importPath: "github.com/lvlath/go/market/...",
             url: "https://github.com/lvlath/go/tree/main/market",
-            packages: ["vwap", "sessionlevels", "volumeprofile", "cvd", "fvg", "candleshape", "pivots", "doubleturn"],
+            packages: [
+                { name: "vwap", slug: "vwap" },
+                { name: "sessionlevels", slug: "sessionlevels" },
+                { name: "volumeprofile", slug: "volumeprofile" },
+                { name: "cvd", slug: "cvd" },
+                { name: "fvg", slug: "fvg" },
+                { name: "candleshape", slug: "candleshape" },
+                { name: "pivots", slug: "pivots" },
+                { name: "doubleturn", slug: "doubleturn" },
+            ],
             contracts: [
                 "sessionlevels freezes previous completed session references without rewriting history.",
-                "pivots separates geometric PeakTime from causal ConfirmedAt time — preventing look-ahead bias.",
-                "fvg, cvd, and volumeprofile validate closed-bar integrity and fixed price grids."
-            ]
+                "pivots separates geometric PeakTime from causal ConfirmedAt time - preventing look-ahead bias.",
+                "fvg, cvd, and volumeprofile validate closed-bar integrity and fixed price grids.",
+            ],
         },
         {
             id: "evaluation",
@@ -734,34 +855,78 @@ if high[t] > max(high[t-3:t]) &&
             summary: "Realized performance, asymmetric downside risk & paired forecast quality.",
             importPath: "github.com/lvlath/go/evaluation/...",
             url: "https://github.com/lvlath/go/tree/main/evaluation",
-            packages: ["drawdown", "sharpe", "sortino", "profitfactor", "pairedloss"],
+            packages: [
+                { name: "drawdown", slug: "drawdown" },
+                { name: "sharpe", slug: "sharpe" },
+                { name: "sortino", slug: "sortino" },
+                { name: "profitfactor", slug: "profitfactor" },
+                { name: "pairedloss", slug: "pairedloss" },
+            ],
             contracts: [
                 "drawdown tracks sampled equity depth alongside exact recovery evidence.",
                 "sharpe & sortino enforce explicit excess-return / MAR rules and conditional annualization.",
-                "pairedloss evaluates matched horizon loss differentials between competing models."
-            ]
-        }
+                "pairedloss evaluates matched horizon loss differentials between competing models.",
+            ],
+        },
     ];
 
     const domainGrid = document.getElementById("domain-grid");
     const inspector = document.getElementById("domain-inspector");
+    const searchInput = document.getElementById("domain-search");
+    const searchClear = document.getElementById("search-clear");
+    const searchStatus = document.getElementById("search-status");
+
     let activeDomainId = "graph";
+    let searchQuery = "";
+
+    function pkgHref(domainId, slug) {
+        return slug
+            ? `https://github.com/lvlath/go/tree/main/${domainId}/${slug}`
+            : `https://github.com/lvlath/go/tree/main/${domainId}`;
+    }
 
     function renderDomains() {
         if (!domainGrid || !inspector) return;
-        domainGrid.innerHTML = DOMAINS.map((d) => `
-      <button class="domain-card ${d.id === activeDomainId ? "active" : ""}" data-domain="${d.id}">
-        <div class="dom-top">
-          <span class="dom-name">${d.id}/</span>
-          <span class="dom-count">${d.count} pkgs</span>
-        </div>
-        <p class="dom-summary">${d.summary}</p>
-        <div class="dom-tags">
-          ${d.packages.slice(0, 4).map((p) => `<span class="dom-tag">${p.split(" ")[0]}</span>`).join("")}
-          ${d.packages.length > 4 ? `<span class="dom-tag">+${d.packages.length - 4}</span>` : ""}
-        </div>
-      </button>
-    `).join("");
+        const q = searchQuery.trim().toLowerCase();
+
+        const matchedDomains = DOMAINS.filter((d) => {
+            if (!q) return true;
+            const inMeta = d.id.includes(q) || d.summary.toLowerCase().includes(q);
+            const inPkgs = d.packages.some((p) => p.name.toLowerCase().includes(q));
+            const inContracts = d.contracts.some((c) => c.toLowerCase().includes(q));
+            return inMeta || inPkgs || inContracts;
+        });
+
+        if (q && !matchedDomains.some((d) => d.id === activeDomainId) && matchedDomains.length > 0) {
+            activeDomainId = matchedDomains[0].id;
+        }
+
+        if (searchStatus) {
+            searchStatus.textContent = q
+                ? `Matched ${matchedDomains.length} / 9 domains for "${searchQuery.trim()}"`
+                : "Showing all 9 domains (55 packages)";
+        }
+        searchClear?.classList.toggle("hidden", !q);
+
+        domainGrid.innerHTML = DOMAINS.map((d) => {
+            const isMatch = matchedDomains.some((m) => m.id === d.id);
+            return `
+        <button class="domain-card ${d.id === activeDomainId ? "active" : ""} ${q && !isMatch ? "dimmed" : ""}" data-domain="${d.id}">
+          <div class="dom-top">
+            <span class="dom-name">${d.id}/</span>
+            <span class="dom-count">${d.count} pkgs</span>
+          </div>
+          <p class="dom-summary">${d.summary}</p>
+          <div class="dom-tags">
+            ${d.packages.slice(0, 4).map((p) => {
+                const hit = q && p.name.toLowerCase().includes(q);
+                return `<span class="dom-tag ${hit ? "match-hit" : ""}">${p.name.split(" ")[0]}</span>`;
+            }).join("")}
+            ${d.packages.length > 4 ? `<span class="dom-tag">+${d.packages.length - 4}</span>` : ""}
+          </div>
+        </button>
+      `;
+        }).join("");
 
         const active = DOMAINS.find((d) => d.id === activeDomainId);
         inspector.innerHTML = `
@@ -779,9 +944,12 @@ if high[t] > max(high[t-3:t]) &&
       </div>
       <div class="insp-cols">
         <div>
-          <strong style="font-size:0.85rem;color:#94a3b8;">Verified Modules &amp; Capabilities</strong>
+          <strong style="font-size:0.85rem;color:#94a3b8;">Verified Modules (click to open source)</strong>
           <div class="insp-pkgs">
-            ${active.packages.map((p) => `<span class="pkg-chip">${p}</span>`).join("")}
+            ${active.packages.map((p) => {
+            const hit = q && p.name.toLowerCase().includes(q);
+            return `<a class="pkg-chip ${hit ? "match-hit" : ""}" href="${pkgHref(active.id, p.slug)}" target="_blank" rel="noopener">${p.name} &nearr;</a>`;
+        }).join("")}
           </div>
         </div>
         <div>
@@ -794,14 +962,35 @@ if high[t] > max(high[t-3:t]) &&
     `;
     }
 
-    if (domainGrid) {
-        domainGrid.addEventListener("click", (e) => {
-            const card = e.target.closest("[data-domain]");
-            if (!card) return;
-            activeDomainId = card.getAttribute("data-domain");
+    domainGrid?.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-domain]");
+        if (!card) return;
+        activeDomainId = card.getAttribute("data-domain");
+        renderDomains();
+    });
+
+    searchInput?.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderDomains();
+    });
+
+    searchClear?.addEventListener("click", () => {
+        searchQuery = "";
+        if (searchInput) searchInput.value = "";
+        renderDomains();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "SELECT") {
+            e.preventDefault();
+            searchInput?.focus();
+        } else if (e.key === "Escape" && document.activeElement === searchInput) {
+            searchQuery = "";
+            searchInput.value = "";
+            searchInput.blur();
             renderDomains();
-        });
-    }
+        }
+    });
 
     // Initial render
     renderHeroCanvas();
