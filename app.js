@@ -329,18 +329,15 @@
         });
     });
 
-    if (heroToggleBtn) {
-        heroToggleBtn.addEventListener("click", () => {
-            heroFeatureOn = !heroFeatureOn;
-            renderHeroCanvas();
-        });
-    }
-    if (heroReseedBtn) {
-        heroReseedBtn.addEventListener("click", () => {
-            heroSeed = (heroSeed + 7919) % 999983;
-            renderHeroCanvas();
-        });
-    }
+    heroToggleBtn?.addEventListener("click", () => {
+        heroFeatureOn = !heroFeatureOn;
+        renderHeroCanvas();
+    });
+
+    heroReseedBtn?.addEventListener("click", () => {
+        heroSeed = (heroSeed + 7919) % 999983;
+        renderHeroCanvas();
+    });
 
     // ------------------------------------------------------------
     // 3. Interactive Silent-Bug Labs (With Parameter Controls)
@@ -683,7 +680,409 @@ if high[t] > max(high[t-K:t]) &&
     document.getElementById("lab-run")?.addEventListener("click", () => renderLab(false));
 
     // ------------------------------------------------------------
-    // 4. Interactive 9-Domain Inspector + Search Filter
+    // 4. Interactive Archipelago Graph Lab (Exact BFS + Canonical DFS)
+    // ------------------------------------------------------------
+    const ARCH_PRESETS_2D = [
+        {
+            k: 2,
+            grid: [
+                [0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,1,1,1,0,0,0,1,1,0],
+                [0,0,1,0,1,0,0,1,0,0],
+                [0,1,0,0,1,1,1,0,0,0],
+                [0,1,0,0,0,1,0,0,0,0],
+                [0,0,0,0,0,0,1,1,0,0],
+                [0,1,0,0,0,0,0,1,0,0],
+                [0,0,0,0,0,0,0,0,0,0],
+            ],
+        },
+        {
+            k: 3,
+            grid: [
+                [0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,1,1,1,0,0,0,1,1,0],
+                [0,0,1,0,1,0,0,1,0,0],
+                [0,1,0,0,1,1,1,0,0,0],
+                [0,1,0,0,0,1,0,0,0,0],
+                [0,0,0,0,0,0,1,1,0,0],
+                [0,1,0,0,0,0,0,1,0,0],
+                [0,0,0,0,0,0,0,0,0,0],
+            ],
+        },
+        {
+            k: 2,
+            grid: [
+                [0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,0,0,0,1,1,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,0,1,0,0,0,0,1,0,0],
+                [0,1,0,0,1,1,1,1,0,0],
+                [0,1,0,0,0,1,0,0,0,0],
+                [0,0,0,0,0,0,1,1,0,0],
+                [0,1,0,0,0,0,0,1,0,0],
+                [0,1,1,0,0,0,0,0,0,0],
+            ],
+        },
+        {
+            k: 4,
+            grid: [
+                [0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,0,0,0,1,0,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,0,1,0,0,0,0,1,0,0],
+                [0,0,0,0,0,0,1,1,0,0],
+                [0,1,1,0,0,1,0,0,0,0],
+                [0,0,0,0,0,0,0,1,0,0],
+                [0,1,0,0,0,0,0,1,0,0],
+                [0,1,1,1,0,0,1,1,0,0],
+            ],
+        },
+        {
+            k: 3,
+            grid: [
+                [0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,1,1,1,0,0,0,1,1,0],
+                [0,0,1,0,1,0,0,1,0,0],
+                [0,1,0,0,1,1,1,0,0,0],
+                [0,1,0,0,0,1,0,0,0,0],
+                [0,0,0,1,1,1,0,1,1,0],
+                [0,1,0,0,0,0,0,1,0,0],
+                [0,0,0,0,0,0,0,0,0,0],
+                [0,0,0,0,0,0,0,0,0,0],
+            ],
+        },
+    ];
+
+    const archGridEl = document.getElementById("arch-grid");
+    const archKInput = document.getElementById("arch-k");
+    const archKVal = document.getElementById("arch-k-val");
+
+    let archGrid = ARCH_PRESETS_2D[0].grid.map((r) => [...r]);
+    let archIs1D = false;
+
+    function solveArchipelago(grid, kLimit) {
+        const t0 = performance.now();
+        const rows = grid.length;
+        const cols = grid[0].length;
+        const dirs = [[-1, 0], [0, -1], [0, 1], [1, 0]];
+
+        if (archIs1D) {
+            const row = grid[0];
+            let l = 0, zeros = 0, bestLen = 0, bestL = 0, bestR = -1;
+            for (let r = 0; r < row.length; r++) {
+                if (row[r] === 0) zeros++;
+                while (zeros > kLimit) {
+                    if (row[l] === 0) zeros--;
+                    l++;
+                }
+                if (r - l + 1 > bestLen) {
+                    bestLen = r - l + 1;
+                    bestL = l;
+                    bestR = r;
+                }
+            }
+            const bridgeSet = new Set();
+            const landBestSet = new Set();
+            for (let i = bestL; i <= bestR; i++) {
+                if (row[i] === 0) bridgeSet.add(i);
+                else landBestSet.add(i);
+            }
+            let initComps = 0;
+            const compMap = new Array(row.length).fill(-1);
+            for (let i = 0; i < row.length; i++) {
+                if (row[i] === 1 && (i === 0 || row[i - 1] === 0)) initComps++;
+                if (row[i] === 1) compMap[i] = initComps - 1;
+            }
+            return {
+                maxArea: bestLen,
+                initComps,
+                states: row.length,
+                elapsedMs: performance.now() - t0,
+                bridgeSet,
+                landBestSet,
+                compMap,
+            };
+        }
+
+        const compMap = new Array(rows * cols).fill(-1);
+        const comps = [];
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const start = r * cols + c;
+                if (grid[r][c] !== 1 || compMap[start] !== -1) continue;
+                const cid = comps.length;
+                const queue = [start];
+                compMap[start] = cid;
+                const members = [];
+                const frontier = new Set();
+                for (let head = 0; head < queue.length; head++) {
+                    const cur = queue[head];
+                    members.push(cur);
+                    const cr = Math.floor(cur / cols);
+                    const cc = cur % cols;
+                    for (const [dr, dc] of dirs) {
+                        const nr = cr + dr, nc = cc + dc;
+                        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                        const nxt = nr * cols + nc;
+                        if (grid[nr][nc] === 1) {
+                            if (compMap[nxt] === -1) {
+                                compMap[nxt] = cid;
+                                queue.push(nxt);
+                            }
+                        } else {
+                            frontier.add(nxt);
+                        }
+                    }
+                }
+                comps.push({
+                    size: members.length,
+                    members,
+                    frontier: Array.from(frontier).sort((a, b) => a - b),
+                });
+            }
+        }
+
+        if (comps.length === 0) {
+            const k = Math.min(kLimit, rows * cols);
+            const bridgeSet = new Set();
+            for (let i = 0; i < k; i++) bridgeSet.add(i);
+            return {
+                maxArea: k,
+                initComps: 0,
+                states: k,
+                elapsedMs: performance.now() - t0,
+                bridgeSet,
+                landBestSet: new Set(),
+                compMap,
+            };
+        }
+
+        let bestArea = 0;
+        let bestComps = new Set();
+        let bestConverted = [];
+        comps.forEach((cp, cid) => {
+            if (cp.size > bestArea) {
+                bestArea = cp.size;
+                bestComps = new Set([cid]);
+            }
+        });
+
+        if (kLimit === 0) {
+            return {
+                maxArea: bestArea,
+                initComps: comps.length,
+                states: comps.length,
+                elapsedMs: performance.now() - t0,
+                bridgeSet: new Set(),
+                landBestSet: new Set(comps[[...bestComps][0]].members),
+                compMap,
+            };
+        }
+
+        const adjComps = new Map();
+        const adjWater = new Map();
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (grid[r][c] !== 0) continue;
+                const idx = r * cols + c;
+                const cSet = new Set();
+                const wList = [];
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                    if (grid[nr][nc] === 1) cSet.add(compMap[nr * cols + nc]);
+                    else wList.push(nr * cols + nc);
+                }
+                adjComps.set(idx, Array.from(cSet).sort((a, b) => a - b));
+                adjWater.set(idx, wList.sort((a, b) => a - b));
+            }
+        }
+
+        const seenStates = new Set();
+        let canonicalStates = 0;
+
+        const upperBoundGain = (usedSet, rem) => {
+            if (rem <= 0) return 0;
+            const maxC = 3 * rem + 1;
+            const unused = [];
+            for (let i = 0; i < comps.length; i++) {
+                if (!usedSet.has(i)) unused.push(comps[i].size);
+            }
+            unused.sort((a, b) => b - a);
+            let g = rem;
+            for (let i = 0; i < unused.length && i < maxC; i++) g += unused[i];
+            return g;
+        };
+
+        const dfs = (usedSet, frontierSet, curArea, rem, conv) => {
+            const sortedFront = Array.from(frontierSet).sort((a, b) => a - b);
+            for (const w of sortedFront) {
+                const nextConv = [...conv, w].sort((a, b) => a - b);
+                const key = nextConv.join(",");
+                if (seenStates.has(key)) continue;
+                seenStates.add(key);
+                canonicalStates++;
+
+                let nextArea = curArea + 1;
+                const merged = [];
+                for (const cid of adjComps.get(w)) {
+                    if (!usedSet.has(cid)) {
+                        merged.push(cid);
+                        nextArea += comps[cid].size;
+                    }
+                }
+
+                const nextUsed = new Set(usedSet);
+                for (const cid of merged) nextUsed.add(cid);
+
+                if (nextArea > bestArea) {
+                    bestArea = nextArea;
+                    bestConverted = nextConv;
+                    bestComps = nextUsed;
+                }
+
+                if (rem > 1 && nextArea + upperBoundGain(nextUsed, rem - 1) > bestArea) {
+                    const nextConvSet = new Set(nextConv);
+                    const nextFront = new Set(frontierSet);
+                    nextFront.delete(w);
+                    for (const wn of adjWater.get(w)) {
+                        if (!nextConvSet.has(wn)) nextFront.add(wn);
+                    }
+                    for (const cid of merged) {
+                        for (const fw of comps[cid].frontier) {
+                            if (!nextConvSet.has(fw)) nextFront.add(fw);
+                        }
+                    }
+                    dfs(nextUsed, nextFront, nextArea, rem - 1, nextConv);
+                }
+            }
+        };
+
+        const order = comps.map((_, i) => i).sort((a, b) => comps[b].size - comps[a].size || a - b);
+        for (const cid of order) {
+            dfs(new Set([cid]), new Set(comps[cid].frontier), comps[cid].size, kLimit, []);
+        }
+
+        const landBestSet = new Set();
+        for (const cid of bestComps) {
+            for (const m of comps[cid].members) landBestSet.add(m);
+        }
+
+        return {
+            maxArea: bestArea,
+            initComps: comps.length,
+            states: canonicalStates,
+            elapsedMs: performance.now() - t0,
+            bridgeSet: new Set(bestConverted),
+            landBestSet,
+            compMap,
+        };
+    }
+
+    function renderArchipelago() {
+        if (!archGridEl || !archKInput) return;
+        const k = Number(archKInput.value);
+        archKVal.textContent = String(k);
+        const cols = archGrid[0].length;
+        const rows = archGrid.length;
+        const res = solveArchipelago(archGrid, k);
+
+        archGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        const cells = [];
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const isLand = archGrid[r][c] === 1;
+                const isBridge = res.bridgeSet.has(idx);
+                const isBestLand = res.landBestSet.has(idx);
+                let cls = "arch-cell";
+                let label = "·";
+                if (isLand) {
+                    cls += isBestLand ? " land in-best" : " land";
+                    label = `C${res.compMap[idx]}`;
+                } else if (isBridge) {
+                    cls += " bridge";
+                    label = "+1";
+                }
+                cells.push(
+                    `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" title="(${r},${c})">${label}</button>`
+                );
+            }
+        }
+        archGridEl.innerHTML = cells.join("");
+
+        document.getElementById("arch-stat-area").textContent = String(res.maxArea);
+        document.getElementById("arch-stat-comps").textContent = String(res.initComps);
+        document.getElementById("arch-stat-states").textContent = res.states.toLocaleString();
+        document.getElementById("arch-stat-time").textContent = `${res.elapsedMs.toFixed(2)} ms`;
+
+        let blockCycles = 0;
+        const isFinalLand = (rr, cc) => {
+            if (rr < 0 || rr >= rows || cc < 0 || cc >= cols) return false;
+            const idx = rr * cols + cc;
+            return archGrid[rr][cc] === 1 || res.bridgeSet.has(idx);
+        };
+        for (let r = 0; r < rows - 1; r++) {
+            for (let c = 0; c < cols - 1; c++) {
+                if (isFinalLand(r, c) && isFinalLand(r + 1, c) && isFinalLand(r, c + 1) && isFinalLand(r + 1, c + 1)) {
+                    blockCycles++;
+                }
+            }
+        }
+
+        const bridgeCoords = Array.from(res.bridgeSet)
+            .sort((a, b) => a - b)
+            .map((idx) =>
+                archIs1D
+                    ? `idx[${idx}]`
+                    : `r${String(Math.floor(idx / cols)).padStart(2, "0")}c${String(idx % cols).padStart(2, "0")}`
+            );
+        document.getElementById("arch-witness").textContent =
+            bridgeCoords.length > 0
+                ? `Bridges (${bridgeCoords.length}): [ ${bridgeCoords.join(" → ")} ] · Area=${res.maxArea} · 2×2 Cycle Witnesses≥${blockCycles}`
+                : `No water cells converted. Area=${res.maxArea} · 2×2 Cycle Witnesses≥${blockCycles}`;
+    }
+
+    archGridEl?.addEventListener("click", (e) => {
+        const cell = e.target.closest("[data-r]");
+        if (!cell) return;
+        const r = Number(cell.getAttribute("data-r"));
+        const c = Number(cell.getAttribute("data-c"));
+        archGrid[r][c] = archGrid[r][c] === 1 ? 0 : 1;
+        renderArchipelago();
+    });
+
+    document.getElementById("arch-presets")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-arch-preset]");
+        if (!btn) return;
+        document.querySelectorAll("[data-arch-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.getAttribute("data-arch-preset");
+        if (key === "1d") {
+            archIs1D = true;
+            archGrid = [[1,0,1,1,1,0,1,0,1,0,0,1,1,0,0,1,0,1,0,1,1,1,1,1,0,1]];
+            archKInput.value = "4";
+        } else if (key === "clear") {
+            archIs1D = false;
+            archGrid = Array.from({ length: 9 }, () => Array(10).fill(0));
+            archKInput.value = "3";
+        } else {
+            archIs1D = false;
+            const p = ARCH_PRESETS_2D[Number(key)];
+            archGrid = p.grid.map((r) => [...r]);
+            archKInput.value = String(p.k);
+        }
+        renderArchipelago();
+    });
+
+    archKInput?.addEventListener("input", renderArchipelago);
+    document.getElementById("arch-solve")?.addEventListener("click", renderArchipelago);
+
+    // ------------------------------------------------------------
+    // 5. Interactive 9-Domain Inspector + Search Filter
     // ------------------------------------------------------------
     const DOMAINS = [
         {
@@ -829,7 +1228,7 @@ if high[t] > max(high[t-K:t]) &&
         },
         {
             id: "market",
-            count: 7,
+            count: 8,
             summary: "Orderflow & price-action primitives with strict causal confirmation timestamps.",
             importPath: "github.com/lvlath/go/market/...",
             url: "https://github.com/lvlath/go/tree/main/market",
@@ -992,8 +1391,187 @@ if high[t] > max(high[t-K:t]) &&
         }
     });
 
+    // ------------------------------------------------------------
+    // 6. All 9 Official Examples Explorer (github.com/lvlath/go/examples)
+    // ------------------------------------------------------------
+    const EXAMPLES = [
+        {
+            id: "market_structure_surveillance",
+            label: "Market Surveillance",
+            file: "examples/market_structure_surveillance.go",
+            title: "Multi-Venue Liquidity & Counterparty Risk Graph",
+            scenario: "Models settlement venues and credit links in a weighted directed graph: checks connected coverage (BFS), finds exposure cycles (DFS), computes minimum-latency routing (Dijkstra), audits capacity bottlenecks with min-cut witnesses (Dinic/Edmonds-Karp), builds a risk backbone (Kruskal MST), and verifies MetricClosure export refusal.",
+            packages: ["graph/core", "graph/bfs", "graph/dfs", "graph/dijkstra", "graph/flow", "graph/mst", "numeric/matrix"],
+            highlights: [
+                "Enforces zero-preserving AdjacencyMatrix encoding and refuses MetricClosure.ToGraph().",
+                "Returns exact residual Max-Flow value alongside S|T Min-Cut partition witnesses.",
+                "Proves cycle exposure via canonical Booth cycle witnesses."
+            ],
+            cmd: "go run ./examples/market_structure_surveillance.go"
+        },
+        {
+            id: "causal_channel_monitor",
+            label: "10 Indicators Stream",
+            file: "examples/causal_channel_monitor.go",
+            title: "Transactional OHLCV Streaming & Checkpoint Recovery",
+            scenario: "Runs all 10 indicators (EMA, ATR, Donchian, BBands, Keltner, RSI, MACD, MFI, OBV, AD) across real-time bars, verifying bitwise parity between batch calculation and zero-alloc streaming Push(), atomic rollback on corrupt ticks, and detached checkpoint restart.",
+            packages: ["indicators/ema", "atr", "donchian", "bbands", "keltner", "rsi", "macd", "mfi", "obv", "ad"],
+            highlights: [
+                "Invalid quotes roll back atomically without shifting rolling windows.",
+                "Neumaier summation protects OBV, AD, and MFI across extreme volume spikes.",
+                "Detached checkpoints bind state authenticity to config digest."
+            ],
+            cmd: "go run ./examples/causal_channel_monitor.go"
+        },
+        {
+            id: "execution_tape_audit",
+            label: "Orderflow Tape Audit",
+            file: "examples/execution_tape_audit.go",
+            title: "Causal Market Microstructure & Smart-Money Audit",
+            scenario: "Audits live OHLCV execution tapes using all 8 market packages: VWAP resets, previous-session levels, fixed-grid Volume Profile (POC/Value Area), Cumulative Volume Delta (CVD), three-bar causal FVG gaps, candle geometry, Pivots, and DoubleTurn breakouts.",
+            packages: ["market/vwap", "sessionlevels", "volumeprofile", "cvd", "fvg", "candleshape", "pivots", "doubleturn"],
+            highlights: [
+                "SessionLevels freezes previous completed sessions without rewriting history.",
+                "Pivots cleanly separates geometric PeakBar from causal ConfirmedAt bar.",
+                "FVG and DoubleTurn emit only after strict bar-completion conditions hold."
+            ],
+            cmd: "go run ./examples/execution_tape_audit.go"
+        },
+        {
+            id: "stochastic_stress_ensemble",
+            label: "Monte Carlo Stress",
+            file: "examples/stochastic_stress_ensemble.go",
+            title: "Worker-Invariant Tail Risk & Jump-Diffusion Ensemble",
+            scenario: "Constructs stationary dependent-data bootstrap regimes, simulates exact GBM vs compensated Merton Jump-Diffusion on irregular day-count grids using pinned PCG-DXSM128 streams, and reduces terminal payoffs across worker pools with zero GOMAXPROCS drift.",
+            packages: ["stochastic/rng", "bootstrap", "gbm", "jumpdiffusion", "montecarlo"],
+            highlights: [
+                "52-bit strict open-interval (0,1) uniforms eliminate log(0) singularities.",
+                "Explicit physical time units prevent annual/daily drift mismatches.",
+                "Bitwise-identical reduction across 1, 8, or 64 concurrent workers."
+            ],
+            cmd: "go run ./examples/stochastic_stress_ensemble.go"
+        },
+        {
+            id: "calibration_and_regimes",
+            label: "Calibration & HMM",
+            file: "examples/calibration_and_regimes.go",
+            title: "Leakage-Free Factor Modeling & Regime Filtering",
+            scenario: "Standardizes training factors strictly via frozen Welford/Chan scalers, fits collinear models with Pivoted-QR OLS, augmented-QR Ridge, and frozen PCA reconstruction, then separates live causal HMM filtering from retrospective HMM smoothing.",
+            packages: ["numeric/stats", "ml/ols", "ml/ridge", "ml/pca", "econometrics/hmm"],
+            highlights: [
+                "Holdout batches cannot re-fit or mutate training mean/scale parameters.",
+                "Causal HMM Forward filtering strictly forbids future observation leakage.",
+                "Multi-sequence MAP-EM trains across independent trajectories without concatenation."
+            ],
+            cmd: "go run ./examples/calibration_and_regimes.go"
+        },
+        {
+            id: "forecast_diagnostics",
+            label: "SVD, ACF & LSTM",
+            file: "examples/forecast_diagnostics.go",
+            title: "Spectral Conditioning, Autocorrelation & IFGO LSTM",
+            scenario: "Validates strict nanosecond series grids, computes PSD-compatible ACF & Durbin-Levinson PACF, inspects matrix conditioning via Economy SVD, and executes deterministic PyTorch-parity IFGO LSTM inference with zero-padding masks and stateful continuation.",
+            packages: ["timeseries/series", "acf", "pacf", "numeric/matrix", "ml/lstm"],
+            highlights: [
+                "Distinguishes CommonDenominator (Toeplitz PSD) vs LagAdjusted ACF.",
+                "Zero-padding sequence masks prevent padded steps from corrupting hidden states.",
+                "Explicitly classifies affine pre-activation overflow instead of silent saturation."
+            ],
+            cmd: "go run ./examples/forecast_diagnostics.go"
+        },
+        {
+            id: "forecast_quality_monitor",
+            label: "CUSUM & PairedLoss",
+            file: "examples/forecast_quality_monitor.go",
+            title: "Production Drift Detection & Model Governance",
+            scenario: "Monitors live model forecast errors on validated timestamp grids: catches structural mean shifts early via causal CUSUM change-point detection and runs matched-horizon PairedLoss tests to prove whether Model B genuinely outperforms Model A.",
+            packages: ["timeseries/series", "timeseries/cusum", "evaluation/pairedloss"],
+            highlights: [
+                "CUSUM supports exact rounding and atomic stream checkpoint continuation.",
+                "PairedLoss prevents sample-mismatch bias when comparing forecasting models."
+            ],
+            cmd: "go run ./examples/forecast_quality_monitor.go"
+        },
+        {
+            id: "portfolio_risk_audit",
+            label: "Portfolio Risk Audit",
+            file: "examples/portfolio_risk_audit.go",
+            title: "Realized Equity Curve, Recovery & Trade Evaluation",
+            scenario: "Audits strategy equity and closed-trade ledgers with exact Drawdown peak-to-recovery witnesses, conditional Sharpe excess returns, MAR-mandated asymmetric Sortino ratios, and Profit Factor boundary handling.",
+            packages: ["evaluation/drawdown", "evaluation/sharpe", "evaluation/sortino", "evaluation/profitfactor"],
+            highlights: [
+                "Drawdown emits exact peak, trough, depth, and recovery timestamps.",
+                "Sortino isolates downside deviations strictly below caller-specified MAR."
+            ],
+            cmd: "go run ./examples/portfolio_risk_audit.go"
+        },
+        {
+            id: "telemetry_pattern_retrieval",
+            label: "DTW & TFSAX Search",
+            file: "examples/telemetry_pattern_retrieval.go",
+            title: "Multivariate Pattern Retrieval & Alignment",
+            scenario: "Compresses telemetry series with fractional PAA without dropping tails, encodes symbolic signatures with SAX & TFSAX retrieval bounds, and aligns nearest historical regimes via constrained multivariate DTW with path witness extraction.",
+            packages: ["timeseries/paa", "timeseries/sax", "timeseries/tfsax", "timeseries/dtw"],
+            highlights: [
+                "Forbids treating Euclidean SAX MINDIST as an exact DTW pruning bound.",
+                "DTW offers O(m) rolling memory mode or O(n·m) full alignment path recovery."
+            ],
+            cmd: "go run ./examples/telemetry_pattern_retrieval.go"
+        }
+    ];
+
+    const exTabsEl = document.getElementById("examples-tabs");
+    const exDetailEl = document.getElementById("example-detail");
+    let activeExId = EXAMPLES[0].id;
+
+    function renderExamples() {
+        if (!exTabsEl || !exDetailEl) return;
+        exTabsEl.innerHTML = EXAMPLES.map((ex, idx) => `
+      <button type="button" class="ex-tab ${ex.id === activeExId ? "active" : ""}" data-ex="${ex.id}">
+        0${idx + 1}. ${ex.label}
+      </button>
+    `).join("");
+
+        const cur = EXAMPLES.find((e) => e.id === activeExId);
+        const ghUrl = `https://github.com/lvlath/go/blob/main/${cur.file}`;
+        exDetailEl.innerHTML = `
+      <div>
+        <div class="ex-title-row">
+          <h4>${cur.title}</h4>
+          <code>${cur.file}</code>
+        </div>
+        <p class="ex-scenario">${cur.scenario}</p>
+        <div class="ex-pkgs">
+          ${cur.packages.map((p) => `<span class="pkg-chip">${p}</span>`).join("")}
+        </div>
+        <ul class="ex-highlights">
+          ${cur.highlights.map((h) => `<li>${h}</li>`).join("")}
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="cli-box">
+          <div class="cli-head">Run this official example locally</div>
+          <code>${cur.cmd}</code>
+          <button class="copy-btn" data-copy="${cur.cmd}">Copy</button>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="${ghUrl}" target="_blank" rel="noopener">
+          Read ${cur.file.split("/").pop()} on GitHub &nearr;
+        </a>
+      </div>
+    `;
+    }
+
+    exTabsEl?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-ex]");
+        if (!btn) return;
+        activeExId = btn.getAttribute("data-ex");
+        renderExamples();
+    });
+
     // Initial render
     renderHeroCanvas();
     renderLab(true);
+    renderArchipelago();
     renderDomains();
+    renderExamples();
 })();

@@ -6,6 +6,8 @@
     <title>lvlath/go - Deterministic Math, Graph &amp; Quant Engine in Pure Go</title>
     <meta name="description" content="55 contract-verified Go packages across 9 domains: deterministic graphs, linear algebra &amp; SVD, time-series, econometrics, Merton jump-diffusion, PyTorch-parity LSTM inference, streaming market indicators &amp; risk evaluation. Zero CGO, zero external runtime dependencies." />
     <meta name="theme-color" content="#080c14" />
+
+    <!-- Cross-browser Favicons -->
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
@@ -43,6 +45,15 @@
             "programmingLanguage": "Go",
             "license": "https://www.gnu.org/licenses/agpl-3.0.html",
             "description": "Zero-dependency pure Go algorithmic, quantitative finance, graph theory, econometrics, and streaming market microstructure library across 9 domains and 55 packages.",
+            "publisher": {
+                "@type": "Organization",
+                "name": "lvlath",
+                "url": "https://lvlath.github.io/",
+                "sameAs": [
+                    "https://github.com/lvlath",
+                    "https://www.linkedin.com/company/lvlath"
+                ]
+            },
             "author": {
                 "@type": "Person",
                 "name": "Kyrylo Malovychko",
@@ -50,6 +61,7 @@
                     "https://github.com/katalvlaran",
                     "https://www.linkedin.com/in/katalvlaran/",
                     "https://dev.to/katalvlaran",
+                    "https://habr.com/ru/users/katalvlaran/",
                     "https://github.com/lvlath"
                 ]
             }
@@ -63,7 +75,7 @@
 <header class="topbar">
     <div class="container topbar-inner">
         <a href="#top" class="brand">
-            <img src="img.png" alt="lvlath" class="brand-logo" onerror="this.style.display='none'" />
+            <img src="android-chrome-192x192.png" alt="lvlath" class="brand-logo" onerror="this.src='img.png'" />
             <span class="brand-name">lvlath<span class="accent">/go</span></span>
             <span class="tag-pill">Go 1.23+</span>
         </a>
@@ -74,8 +86,9 @@
 
         <nav id="main-nav" class="nav-links" aria-label="Primary">
             <a href="#labs">Silent-Bug Labs</a>
-            <a href="#domains">9 Domains (55)</a>
-            <a href="#pipelines">Pipelines</a>
+            <a href="#archipelago">Island Lab</a>
+            <a href="#domains">9 Domains</a>
+            <a href="#examples">9 Examples</a>
             <a href="#verification">Verification</a>
             <a href="#ai-substrate">AI / llms.txt</a>
             <a href="#licensing">Licensing</a>
@@ -236,14 +249,93 @@
         </div>
     </section>
 
+    <!-- SECTION 2B: INTERACTIVE ARCHIPELAGO GRAPH LAB (core + bfs + dfs) -->
+    <section id="archipelago" class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">01B / INTERACTIVE GRAPH LAB</span>
+                <h2>The Archipelago Problem - Live <code>core</code> + <code>bfs</code> + <code>dfs</code> Solver</h2>
+                <p class="section-sub">
+                    Given a binary terrain and budget <code>K</code>, find the largest contiguous continent. Click cells to build your own archipelago or load benchmark cases: solved via deterministic <code>bfs.Components</code> + canonical subset-memoized <code>dfs</code> (eliminating <code>K!</code> permutation bloat and random <code>map</code> tie-breaking), then verified with <code>bfs.BFS</code>, <code>dfs.DFS</code>, and Booth cycle witnesses.
+                </p>
+            </div>
+
+            <div class="arch-shell">
+                <div class="arch-toolbar">
+                    <div id="arch-presets" class="arch-presets">
+                        <button class="mode-btn active" data-arch-preset="0">2D Case #1 (K=2)</button>
+                        <button class="mode-btn" data-arch-preset="1">2D Case #2 (K=3)</button>
+                        <button class="mode-btn" data-arch-preset="2">2D Case #3 (K=2)</button>
+                        <button class="mode-btn" data-arch-preset="3">2D Case #4 (K=4)</button>
+                        <button class="mode-btn" data-arch-preset="4">2D Case #5 (K=3)</button>
+                        <button class="mode-btn" data-arch-preset="1d">1D Horizon</button>
+                        <button class="mode-btn" data-arch-preset="clear">Clear Ocean</button>
+                    </div>
+
+                    <div class="arch-controls">
+                        <label class="ctrl-label">
+                            Resources K=<span id="arch-k-val">2</span>:
+                            <input id="arch-k" class="ctrl-range" type="range" min="0" max="5" step="1" value="2" />
+                        </label>
+                        <button id="arch-solve" class="btn btn-primary btn-sm">Solve</button>
+                        <a class="btn btn-secondary btn-sm" href="https://github.com/lvlath/lvlath.github.io/tree/main/labs/archipelago" target="_blank" rel="noopener">
+                            Go Source &nearr;
+                        </a>
+                    </div>
+                </div>
+
+                <div class="arch-workspace">
+                    <div class="arch-grid-panel">
+                        <div class="arch-hint">Click any cell to toggle Land (1) &harr; Water (0). Glowing cyan cells = optimal deterministic bridge.</div>
+                        <div id="arch-grid" class="arch-grid" role="grid" aria-label="Interactive Island Terrain"></div>
+                    </div>
+
+                    <div class="arch-side">
+                        <div class="arch-stats">
+                            <div class="stat-box">
+                                <span class="stat-lbl">Max Continent Area</span>
+                                <span id="arch-stat-area" class="stat-num accent">--</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-lbl">Initial BFS Islands</span>
+                                <span id="arch-stat-comps" class="stat-num">--</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-lbl">Canonical DFS States</span>
+                                <span id="arch-stat-states" class="stat-num">--</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-lbl">Solve Latency</span>
+                                <span id="arch-stat-time" class="stat-num">--</span>
+                            </div>
+                        </div>
+
+                        <div class="arch-witness-box">
+                            <div class="out-label">Witness &amp; Post-Audit (Row-Major Lexicographic Tie-Break)</div>
+                            <div id="arch-witness" class="arch-witness-text">--</div>
+                        </div>
+
+                        <div class="code-pane">
+                            <div class="code-head good-head">Exact lvlath Graph API Contract</div>
+                            <pre><code>// 1. core.NewGraph(core.WithDirected(false)) + AddVertex/AddEdge
+// 2. compRes, _ := bfs.Components(ctx, landGraph)
+// 3. Canonical DFS merges islands with sorted-subset memoization
+// 4. Audit: bfs.BFS(ctx), dfs.DFS(ctx) &amp; dfs.DetectCyclesContext(ctx)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- SECTION 3: INTERACTIVE 9-DOMAIN ARCHITECTURE MAP (55 PACKAGES) -->
-    <section id="domains" class="section section-alt">
+    <section id="domains" class="section">
         <div class="container">
             <div class="section-head">
                 <span class="section-kicker">02 / ARCHITECTURE ATLAS</span>
                 <h2>9 Cohesive Domains &middot; 55 Contract-Locked Packages</h2>
                 <p class="section-sub">
-                    Select any domain card or search across all modules below to inspect mathematical guarantees and jump directly to package source.
+                    Press <code>/</code> to filter across all 55 packages, inspect enforced mathematical contracts, and jump straight to source code.
                 </p>
             </div>
 
@@ -268,14 +360,14 @@
         </div>
     </section>
 
-    <!-- SECTION 4: 3 END-TO-END COMPOSITIONAL PIPELINES (SVG DATAFLOWS) -->
-    <section id="pipelines" class="section">
+    <!-- SECTION 4: COMPOSITIONAL PIPELINES & ALL 9 EXECUTABLE EXAMPLES -->
+    <section id="examples" class="section section-alt">
         <div class="container">
             <div class="section-head">
-                <span class="section-kicker">03 / COMPOSITIONAL SYSTEMS</span>
-                <h2>What you can build without a Python sidecar</h2>
+                <span class="section-kicker">03 / PRODUCTION EXAMPLES &amp; PIPELINES</span>
+                <h2>9 Real End-to-End Suites Verified in <code>/examples</code></h2>
                 <p class="section-sub">
-                    Every domain shares explicit numeric domains, ownership rules, and error sentinels - enabling end-to-end production engines in one static Go binary.
+                    Every domain composes cleanly without glue code or Python sidecars. Inspect the 3 core architectural blueprints and all 9 runnable Go programs from the repository.
                 </p>
             </div>
 
@@ -296,7 +388,7 @@
 
                         <rect x="106" y="8" width="114" height="46" rx="6" class="svg-node-accent" />
                         <text x="163" y="27" class="svg-txt">indicators (10)</text>
-                        <text x="163" y="43" class="svg-sub">market: FVG/CVD</text>
+                        <text x="163" y="43" class="svg-sub">market (8): FVG/CVD</text>
                         <line x1="220" y1="31" x2="242" y2="31" class="svg-line" marker-end="url(#arr1)" />
 
                         <rect x="244" y="8" width="110" height="46" rx="6" class="svg-node" />
@@ -313,7 +405,6 @@
                     </p>
                 </article>
 
-                <!-- Pipeline 2 -->
                 <article class="pipeline-card">
                     <div class="pipe-tag">SYSTEM 02 &middot; TAIL-RISK &amp; COMPLIANCE</div>
                     <h3>Reproducible Monte Carlo Stress Engine</h3>
@@ -371,11 +462,21 @@
                     </p>
                 </article>
             </div>
+
+            <!-- Interactive Explorer for all 9 Official Repository Examples -->
+            <div class="examples-explorer">
+                <div class="ex-header">
+                    <h3>Interactive Showcase: All 9 Official Examples (<code>github.com/lvlath/go/examples</code>)</h3>
+                    <span>Click any scenario to inspect its domain wiring, real-world mission &amp; CLI runner</span>
+                </div>
+                <div id="examples-tabs" class="ex-tabs"></div>
+                <div id="example-detail" class="ex-detail" aria-live="polite"></div>
+            </div>
         </div>
     </section>
 
     <!-- SECTION 5: HONEST VERIFICATION, OPERATIONAL PROFILE & ENGINEERING DEEP-DIVES -->
-    <section id="verification" class="section section-alt">
+    <section id="verification" class="section">
         <div class="container">
             <div class="section-head">
                 <span class="section-kicker">04 / VERIFICATION &amp; DEEP-DIVES</span>
@@ -403,7 +504,7 @@
                             <td class="ok">0 external deps (Pure Go, CGO_ENABLED=0)</td>
                         </tr>
                         <tr>
-                            <td>Train-Serve Parity</td>
+                            <td>Train–Serve Parity</td>
                             <td class="muted">Often rewritten manually into Go/C++ for prod</td>
                             <td class="ok">Single codebase across research, backtest &amp; live</td>
                         </tr>
@@ -479,7 +580,7 @@
     </section>
 
     <!-- SECTION 6: AI-NATIVE SUBSTRATE -->
-    <section id="ai-substrate" class="section">
+    <section id="ai-substrate" class="section section-alt">
         <div class="container">
             <div class="ai-banner">
                 <div class="ai-copy">
@@ -510,7 +611,7 @@ Monte Carlo, or OHLCV indicators:
     </section>
 
     <!-- SECTION 7: LICENSING -->
-    <section id="licensing" class="section section-alt">
+    <section id="licensing" class="section">
         <div class="container">
             <div class="section-head">
                 <span class="section-kicker">06 / LICENSING &amp; COMPLIANCE</span>
@@ -544,7 +645,7 @@ Monte Carlo, or OHLCV indicators:
     </section>
 
     <!-- SECTION 8: AUTHOR & ENGINEERING RIGOR (HIRING & CONTACT) -->
-    <section id="author" class="section">
+    <section id="author" class="section section-alt">
         <div class="container">
             <div class="author-card">
                 <div class="author-main">
@@ -562,8 +663,12 @@ Monte Carlo, or OHLCV indicators:
 
                 <div class="author-links">
                     <a class="social-link" href="https://www.linkedin.com/in/katalvlaran/" target="_blank" rel="noopener">
-                        <span class="sl-title">LinkedIn</span>
+                        <span class="sl-title">LinkedIn (Personal)</span>
                         <span class="sl-sub">Hiring &amp; Direct Message</span>
+                    </a>
+                    <a class="social-link" href="https://www.linkedin.com/company/lvlath" target="_blank" rel="noopener">
+                        <span class="sl-title">LinkedIn (lvlath)</span>
+                        <span class="sl-sub">Company Updates &amp; Showcase</span>
                     </a>
                     <a class="social-link" href="https://github.com/katalvlaran" target="_blank" rel="noopener">
                         <span class="sl-title">GitHub Profile</span>
@@ -581,7 +686,6 @@ Monte Carlo, or OHLCV indicators:
                         <span class="sl-title">Habr (RU Articles)</span>
                         <span class="sl-sub">Algorithm &amp; Architecture Notes</span>
                     </a>
-                    <!-- TODO: замени YOUR_EMAIL@domain.com на свою реальную почту -->
                     <a class="social-link social-email" href="mailto:katalvlaran@gmail.com">
                         <span class="sl-title">Direct Email</span>
                         <span class="sl-sub">Hiring &amp; Commercial Licensing</span>
@@ -595,7 +699,7 @@ Monte Carlo, or OHLCV indicators:
 <footer class="footer">
     <div class="container footer-inner">
         <span>&copy; 2026 lvlath &middot; Pure Go Algorithmic &amp; Quantitative Substrate</span>
-        <span>AGPL-3.0-only &middot; <a href="https://github.com/lvlath/go" target="_blank" rel="noopener">github.com/lvlath/go</a> &middot; <a href="llms.txt">llms.txt</a></span>
+        <span>AGPL-3.0-only &middot; <a href="https://github.com/lvlath/go" target="_blank" rel="noopener">github.com/lvlath/go</a> &middot; <a href="https://www.linkedin.com/company/lvlath" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="llms.txt">llms.txt</a></span>
     </div>
 </footer>
 </body>
