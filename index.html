@@ -31,8 +31,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <script defer src="app.js?v=5"></script>
 
     <!-- Structured Data for Search & AI Crawlers -->
     <script type="application/ld+json">
@@ -88,9 +88,8 @@
             <a href="#labs">Silent-Bug Labs</a>
             <a href="#archipelago">Island Lab</a>
             <a href="#domains">9 Domains</a>
-            <a href="#examples">9 Examples</a>
+            <a href="#examples">Live Examples</a>
             <a href="#verification">Verification</a>
-            <a href="#ai-substrate">AI / llms.txt</a>
             <a href="#licensing">Licensing</a>
             <a href="#author" class="nav-cta">Author &amp; Hire</a>
         </nav>
@@ -153,20 +152,19 @@
                 </div>
             </div>
 
-            <!-- Live Interactive Simulation Terminal -->
             <div class="terminal-card">
                 <div class="terminal-head">
                     <div class="terminal-modes" role="tablist" aria-label="Hero simulation mode">
-                        <button class="mode-btn active" data-hero-mode="diffusion" role="tab" aria-selected="true">
+                        <button type="button" class="mode-btn active" data-hero-mode="diffusion" role="tab" aria-selected="true">
                             stochastic / jumpdiffusion
                         </button>
-                        <button class="mode-btn" data-hero-mode="graph" role="tab" aria-selected="false">
+                        <button type="button" class="mode-btn" data-hero-mode="graph" role="tab" aria-selected="false">
                             graph / flow + mst
                         </button>
                     </div>
                     <div class="terminal-controls">
-                        <button id="hero-toggle-feature" class="mini-btn" title="Toggle jumps / min-cut">Jumps: ON</button>
-                        <button id="hero-reseed" class="mini-btn accent-btn" title="Advance deterministic seed">Re-seed</button>
+                        <button type="button" id="hero-toggle-feature" class="mini-btn" title="Toggle jumps / min-cut">Jumps: ON</button>
+                        <button type="button" id="hero-reseed" class="mini-btn accent-btn" title="Advance deterministic seed">Re-seed</button>
                     </div>
                 </div>
 
@@ -197,13 +195,13 @@
 
             <div class="lab-shell">
                 <div id="lab-tabs" class="lab-tabs" role="tablist" aria-label="Failure mode labs">
-                    <button class="lab-tab active" data-lab="neumaier" role="tab" aria-selected="true">
+                    <button type="button" class="lab-tab active" data-lab="neumaier" role="tab" aria-selected="true">
                         <span class="tab-idx">01</span> Streaming Float Cancellation (OBV / CVD)
                     </button>
-                    <button class="lab-tab" data-lab="montecarlo" role="tab" aria-selected="false">
+                    <button type="button" class="lab-tab" data-lab="montecarlo" role="tab" aria-selected="false">
                         <span class="tab-idx">02</span> Worker-Count Monte Carlo Drift
                     </button>
-                    <button class="lab-tab" data-lab="lookahead" role="tab" aria-selected="false">
+                    <button type="button" class="lab-tab" data-lab="lookahead" role="tab" aria-selected="false">
                         <span class="tab-idx">03</span> Causal Market Pivots &amp; FVG vs Look-Ahead
                     </button>
                 </div>
@@ -213,7 +211,7 @@
                         <div class="lab-desc" id="lab-desc"></div>
                         <div class="lab-action-group">
                             <div id="lab-controls" class="lab-controls"></div>
-                            <button id="lab-run" class="btn btn-primary btn-sm">Re-run Test</button>
+                            <button type="button" id="lab-run" class="btn btn-primary btn-sm">Re-run Test</button>
                         </div>
                     </div>
 
@@ -256,20 +254,20 @@
                 <span class="section-kicker">01B / INTERACTIVE GRAPH LAB</span>
                 <h2>The Archipelago Problem - Live <code>core</code> + <code>bfs</code> + <code>dfs</code> Solver</h2>
                 <p class="section-sub">
-                    Given a binary terrain and budget <code>K</code>, find the largest contiguous continent. Click cells to build your own archipelago or load benchmark cases: solved via deterministic <code>bfs.Components</code> + canonical subset-memoized <code>dfs</code> (eliminating <code>K!</code> permutation bloat and random <code>map</code> tie-breaking), then verified with <code>bfs.BFS</code>, <code>dfs.DFS</code>, and Booth cycle witnesses.
+                    Given a binary terrain grid and budget <code>K</code>, find the largest contiguous continent. Click cells to build your own archipelago or load benchmark cases - solved via deterministic <code>bfs.Components</code> + canonical subset-memoized <code>dfs</code> (eliminating <code>K!</code> permutation bloat and Go <code>map</code> non-determinism), then audited with <code>bfs.BFS</code>, <code>dfs.DFS</code>, and Booth cycle witnesses.
                 </p>
             </div>
 
             <div class="arch-shell">
                 <div class="arch-toolbar">
                     <div id="arch-presets" class="arch-presets">
-                        <button class="mode-btn active" data-arch-preset="0">2D Case #1 (K=2)</button>
-                        <button class="mode-btn" data-arch-preset="1">2D Case #2 (K=3)</button>
-                        <button class="mode-btn" data-arch-preset="2">2D Case #3 (K=2)</button>
-                        <button class="mode-btn" data-arch-preset="3">2D Case #4 (K=4)</button>
-                        <button class="mode-btn" data-arch-preset="4">2D Case #5 (K=3)</button>
-                        <button class="mode-btn" data-arch-preset="1d">1D Horizon</button>
-                        <button class="mode-btn" data-arch-preset="clear">Clear Ocean</button>
+                        <button type="button" class="mode-btn active" data-arch-preset="0">2D Case #1 (K=2)</button>
+                        <button type="button" class="mode-btn" data-arch-preset="1">2D Case #2 (K=3)</button>
+                        <button type="button" class="mode-btn" data-arch-preset="2">2D Case #3 (K=2)</button>
+                        <button type="button" class="mode-btn" data-arch-preset="3">2D Case #4 (K=4)</button>
+                        <button type="button" class="mode-btn" data-arch-preset="4">2D Case #5 (K=3)</button>
+                        <button type="button" class="mode-btn" data-arch-preset="1d">1D Horizon</button>
+                        <button type="button" class="mode-btn" data-arch-preset="clear">Clear Ocean</button>
                     </div>
 
                     <div class="arch-controls">
@@ -277,8 +275,9 @@
                             Resources K=<span id="arch-k-val">2</span>:
                             <input id="arch-k" class="ctrl-range" type="range" min="0" max="5" step="1" value="2" />
                         </label>
-                        <button id="arch-solve" class="btn btn-primary btn-sm">Solve</button>
-                        <a class="btn btn-secondary btn-sm" href="https://github.com/lvlath/lvlath.github.io/tree/main/labs/archipelago" target="_blank" rel="noopener">
+                        <button id="arch-solve" type="button" class="btn btn-primary btn-sm">Solve</button>
+                        <button id="arch-animate" type="button" class="btn btn-secondary btn-sm">Animate Bridge</button>
+                        <a class="btn btn-ghost btn-sm" href="https://github.com/lvlath/lvlath.github.io/tree/main/labs/archipelago" target="_blank" rel="noopener">
                             Go Source &nearr;
                         </a>
                     </div>
@@ -286,7 +285,9 @@
 
                 <div class="arch-workspace">
                     <div class="arch-grid-panel">
-                        <div class="arch-hint">Click any cell to toggle Land (1) &harr; Water (0). Glowing cyan cells = optimal deterministic bridge.</div>
+                        <div class="arch-hint">
+                            Click any cell to toggle Land (<code>C#</code>) &harr; Water (<code>&middot;</code>). Glowing cyan <code>+1</code> cells = optimal deterministic bridge.
+                        </div>
                         <div id="arch-grid" class="arch-grid" role="grid" aria-label="Interactive Island Terrain"></div>
                     </div>
 
@@ -294,25 +295,25 @@
                         <div class="arch-stats">
                             <div class="stat-box">
                                 <span class="stat-lbl">Max Continent Area</span>
-                                <span id="arch-stat-area" class="stat-num accent">--</span>
+                                <span id="arch-stat-area" class="stat-num accent">18</span>
                             </div>
                             <div class="stat-box">
                                 <span class="stat-lbl">Initial BFS Islands</span>
-                                <span id="arch-stat-comps" class="stat-num">--</span>
+                                <span id="arch-stat-comps" class="stat-num">6</span>
                             </div>
                             <div class="stat-box">
                                 <span class="stat-lbl">Canonical DFS States</span>
-                                <span id="arch-stat-states" class="stat-num">--</span>
+                                <span id="arch-stat-states" class="stat-num">~100</span>
                             </div>
                             <div class="stat-box">
-                                <span class="stat-lbl">Solve Latency</span>
+                                <span class="stat-lbl">BFS Hop Radius &middot; Time</span>
                                 <span id="arch-stat-time" class="stat-num">--</span>
                             </div>
                         </div>
 
                         <div class="arch-witness-box">
                             <div class="out-label">Witness &amp; Post-Audit (Row-Major Lexicographic Tie-Break)</div>
-                            <div id="arch-witness" class="arch-witness-text">--</div>
+                            <div id="arch-witness" class="arch-witness-text">Initializing deterministic solver...</div>
                         </div>
 
                         <div class="code-pane">
@@ -355,26 +356,24 @@
             </div>
 
             <div id="domain-grid" class="domain-grid"></div>
-
             <div id="domain-inspector" class="inspector-panel" aria-live="polite"></div>
         </div>
     </section>
 
-    <!-- SECTION 4: COMPOSITIONAL PIPELINES & ALL 9 EXECUTABLE EXAMPLES -->
+    <!-- SECTION 4: INTERACTIVE COMPOSITIONAL PIPELINES & ALL 9 LIVE EXAMPLES -->
     <section id="examples" class="section section-alt">
         <div class="container">
             <div class="section-head">
-                <span class="section-kicker">03 / PRODUCTION EXAMPLES &amp; PIPELINES</span>
-                <h2>9 Real End-to-End Suites Verified in <code>/examples</code></h2>
+                <span class="section-kicker">03 / PRODUCTION EXAMPLES &amp; INTERACTIVE PIPELINES</span>
+                <h2>9 Real End-to-End Suites - Live Browser Visualizations</h2>
                 <p class="section-sub">
-                    Every domain composes cleanly without glue code or Python sidecars. Inspect the 3 core architectural blueprints and all 9 runnable Go programs from the repository.
+                    Click any architectural blueprint card or explore all 9 official <code>github.com/lvlath/go/examples</code> scenarios below with interactive simulations, fault injection, and real numerical diagnostics.
                 </p>
             </div>
 
             <div class="pipeline-grid">
-                <!-- Pipeline 1 -->
-                <article class="pipeline-card">
-                    <div class="pipe-tag">SYSTEM 01 &middot; ZERO TRAIN-SERVE SKEW</div>
+                <button type="button" class="pipeline-card pipe-clickable" data-jump-ex="execution_tape_audit">
+                    <div class="pipe-tag">SYSTEM 01 &middot; ZERO TRAIN-SERVE SKEW &middot; CLICK TO INSPECT &darr;</div>
                     <h3>Institutional Quant &amp; Orderflow Engine</h3>
                     <svg class="pipe-svg" viewBox="0 0 360 120" role="img" aria-label="Quant pipeline diagram">
                         <defs>
@@ -401,12 +400,12 @@
                         <text x="108" y="99" class="svg-sub">Sharpe · DD · PairedLoss</text>
                     </svg>
                     <p class="pipe-copy">
-                        Train LSTM weights in PyTorch or calibrate regimes in R&amp;D, then run live execution, backtesting, and crash-safe checkpoint recovery on the exact same causal Go code.
+                        Live OHLC candlesticks, Volume Profile, CVD, FVG, causal Pivots &amp; checkpoint parity - click to launch simulator.
                     </p>
-                </article>
+                </button>
 
-                <article class="pipeline-card">
-                    <div class="pipe-tag">SYSTEM 02 &middot; TAIL-RISK &amp; COMPLIANCE</div>
+                <button type="button" class="pipeline-card pipe-clickable" data-jump-ex="stochastic_stress_ensemble">
+                    <div class="pipe-tag">SYSTEM 02 &middot; TAIL-RISK &amp; COMPLIANCE &middot; CLICK TO INSPECT &darr;</div>
                     <h3>Reproducible Monte Carlo Stress Engine</h3>
                     <svg class="pipe-svg" viewBox="0 0 360 120" role="img" aria-label="Risk stress simulation diagram">
                         <rect x="6" y="14" width="90" height="36" rx="6" class="svg-node" />
@@ -429,14 +428,13 @@
                         <text x="121" y="97" class="svg-sub">GOMAXPROCS-invariant VaR/DD</text>
                     </svg>
                     <p class="pipe-copy">
-                        Simulate fat-tailed Merton shocks and asymmetric volatility cones across 64 cores with bitwise parity against a single-core audit workstation.
+                        Compare GBM vs fat-tailed Merton Jump-Diffusion VaR/CVaR &amp; Portfolio Drawdown - click to launch simulator.
                     </p>
-                </article>
+                </button>
 
-                <!-- Pipeline 3 -->
-                <article class="pipeline-card">
-                    <div class="pipe-tag">SYSTEM 03 &middot; RETRIEVAL &amp; TOPOLOGY</div>
-                    <h3>Time-Series Mining &amp; Systemic Graph Risk</h3>
+                <button type="button" class="pipeline-card pipe-clickable" data-jump-ex="market_structure_surveillance">
+                    <div class="pipe-tag">SYSTEM 03 &middot; TOPOLOGY &amp; RETRIEVAL &middot; CLICK TO INSPECT &darr;</div>
+                    <h3>Market Surveillance, DTW &amp; Systemic Graph Risk</h3>
                     <svg class="pipe-svg" viewBox="0 0 360 120" role="img" aria-label="Time series retrieval and graph topology diagram">
                         <rect x="6" y="12" width="96" height="40" rx="6" class="svg-node" />
                         <text x="54" y="29" class="svg-txt">cusum + paa</text>
@@ -458,19 +456,33 @@
                         <text x="121" y="97" class="svg-sub">Mantegna MST &amp; Bottlenecks</text>
                     </svg>
                     <p class="pipe-copy">
-                        Detect structural breaks with CUSUM, retrieve nearest multivariate trajectories via SAX/DTW, decompose correlations with Economy SVD, and extract risk hubs via MST &amp; Min-Cut.
+                        Simulate venue link outages with live Max-Flow/Min-Cut, Kruskal MST &amp; Dijkstra rerouting - click to launch simulator.
                     </p>
-                </article>
+                </button>
             </div>
 
-            <!-- Interactive Explorer for all 9 Official Repository Examples -->
-            <div class="examples-explorer">
+            <!-- Live Interactive 9-Example Workbench -->
+            <div id="examples-workbench" class="examples-explorer">
                 <div class="ex-header">
-                    <h3>Interactive Showcase: All 9 Official Examples (<code>github.com/lvlath/go/examples</code>)</h3>
-                    <span>Click any scenario to inspect its domain wiring, real-world mission &amp; CLI runner</span>
+                    <h3>Live Interactive Workbench: All 9 Official Examples (<code>lvlath/go/examples</code>)</h3>
+                    <span>Select any scenario to interact with its live visualization, fault injection &amp; Go runner</span>
                 </div>
-                <div id="examples-tabs" class="ex-tabs"></div>
-                <div id="example-detail" class="ex-detail" aria-live="polite"></div>
+                <div id="examples-tabs" class="ex-tabs" role="tablist"></div>
+
+                <div class="ex-workbench-grid">
+                    <div class="ex-visual-pane">
+                        <div class="ex-vis-head">
+                            <span id="ex-vis-title" class="ex-vis-title">Live Scenario Output</span>
+                            <div id="ex-vis-controls" class="ex-vis-controls"></div>
+                        </div>
+                        <div class="ex-canvas-wrap">
+                            <canvas id="ex-canvas" width="660" height="320"></canvas>
+                        </div>
+                        <div id="ex-kpis" class="ex-kpis"></div>
+                    </div>
+
+                    <div id="example-detail" class="ex-info-pane" aria-live="polite"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -563,7 +575,6 @@
                 </div>
             </div>
 
-            <!-- Engineering Deep-Dives Strip -->
             <div class="articles-strip">
                 <a class="article-card" href="https://dev.to/katalvlaran" target="_blank" rel="noopener">
                     <div class="art-meta">DEV.TO &middot; ENGLISH DEEP-DIVE</div>
@@ -685,10 +696,6 @@ Monte Carlo, or OHLCV indicators:
                     <a class="social-link" href="https://habr.com/ru/users/katalvlaran/" target="_blank" rel="noopener">
                         <span class="sl-title">Habr (RU Articles)</span>
                         <span class="sl-sub">Algorithm &amp; Architecture Notes</span>
-                    </a>
-                    <a class="social-link social-email" href="mailto:katalvlaran@gmail.com">
-                        <span class="sl-title">Direct Email</span>
-                        <span class="sl-sub">Hiring &amp; Commercial Licensing</span>
                     </a>
                 </div>
             </div>

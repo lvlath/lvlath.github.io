@@ -405,7 +405,8 @@ a {
     color: var(--text);
 }
 
-.mini-btn.accent-btn {
+.mini-btn.accent-btn,
+.mode-btn.accent-btn {
     border-color: rgba(6, 182, 212, 0.45);
     color: #67e8f9;
 }
@@ -416,7 +417,8 @@ a {
 }
 
 #hero-canvas,
-#lab-canvas {
+#lab-canvas,
+#ex-canvas {
     width: 100%;
     height: auto;
     display: block;
@@ -685,7 +687,7 @@ a {
     padding: 0;
 }
 
-/* Archipelago Interactive Graph Lab */
+/* Archipelago Interactive Graph Lab (Sleek Quant Terminal Cells) */
 .arch-shell {
     background: var(--surface);
     border: 1px solid var(--border-bright);
@@ -740,24 +742,32 @@ a {
 
 .arch-cell {
     aspect-ratio: 1 / 1;
-    min-height: 30px;
+    min-height: 32px;
     border-radius: 6px;
     border: 1px solid #1e293b;
     background: #0b1324;
     color: #475569;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    padding: 0;
+}
+
+.arch-cell.compact-1d {
+    aspect-ratio: auto;
+    min-height: 36px;
+    font-size: 0.66rem;
 }
 
 .arch-cell:hover {
     transform: scale(1.06);
     border-color: #64748b;
+    z-index: 2;
 }
 
 .arch-cell.land {
@@ -814,7 +824,7 @@ a {
 
 .stat-num {
     font-family: var(--font-mono);
-    font-size: 1.25rem;
+    font-size: 1.18rem;
     font-weight: 700;
     color: var(--text);
 }
@@ -1050,7 +1060,7 @@ a {
     margin-bottom: 6px;
 }
 
-/* Pipelines & 9 Examples Explorer */
+/* Pipelines & Interactive 9 Examples Workbench */
 .pipeline-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1066,6 +1076,19 @@ a {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.pipe-clickable {
+    cursor: pointer;
+}
+
+.pipe-clickable:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
 }
 
 .pipe-tag {
@@ -1176,58 +1199,127 @@ a {
     cursor: pointer;
 }
 
+.ex-tab:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+}
+
 .ex-tab.active {
     background: rgba(16, 185, 129, 0.14);
     border-color: var(--accent);
     color: #6ee7b7;
 }
 
-.ex-detail {
+.ex-workbench-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.ex-visual-pane {
+    background: #080c14;
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.ex-vis-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: #0d1422;
+    border-bottom: 1px solid var(--border);
+}
+
+.ex-vis-title {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #6ee7b7;
+}
+
+.ex-vis-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.ex-canvas-wrap {
+    padding: 10px;
+}
+
+.ex-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: #0b101b;
+}
+
+.ex-kpi {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+}
+
+.ex-kpi span {
+    display: block;
+    color: var(--text-dim);
+    font-size: 0.68rem;
+}
+
+.ex-kpi strong {
+    color: #67e8f9;
+}
+
+.ex-info-pane {
     background: #080c14;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 18px;
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 20px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .ex-title-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
 }
 
 .ex-title-row h4 {
     margin: 0;
-    font-size: 1.12rem;
+    font-size: 1.08rem;
 }
 
 .ex-scenario {
     color: var(--text-muted);
-    font-size: 0.9rem;
-    margin: 0 0 12px;
+    font-size: 0.88rem;
+    margin: 0;
 }
 
 .ex-pkgs {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 14px;
 }
 
 .ex-highlights {
     margin: 0;
     padding-left: 18px;
     color: var(--text-muted);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
 }
 
 .ex-highlights li {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 /* Verification & Articles */
@@ -1579,7 +1671,7 @@ a {
     .hero-grid,
     .arch-workspace,
     .insp-cols,
-    .ex-detail,
+    .ex-workbench-grid,
     .verify-grid,
     .ai-banner,
     .author-card {
@@ -1626,7 +1718,8 @@ a {
     .pipeline-grid,
     .articles-strip,
     .license-grid,
-    .author-links {
+    .author-links,
+    .ex-kpis {
         grid-template-columns: 1fr;
     }
 
