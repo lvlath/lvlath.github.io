@@ -59,11 +59,39 @@
 
     function setupHiDPI(canvas, logicalW, logicalH) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = logicalW * dpr;
-        canvas.height = logicalH * dpr;
+        if (canvas.width !== logicalW * dpr || canvas.height !== logicalH * dpr) {
+            canvas.width = logicalW * dpr;
+            canvas.height = logicalH * dpr;
+        }
         const ctx = canvas.getContext("2d");
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         return ctx;
+    }
+
+    function mountLazy(elId, fn) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        let done = false;
+        const run = () => {
+            if (done) return;
+            done = true;
+            fn();
+        };
+        if ("IntersectionObserver" in window) {
+            const io = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    io.disconnect();
+                    run();
+                }
+            }, { rootMargin: "350px 0px" });
+            io.observe(el);
+        }
+        if ("requestIdleCallback" in window) {
+            requestIdleCallback(run, { timeout: 600 });
+        } else {
+            setTimeout(run, 180);
+        }
+        return run;
     }
 
     // ------------------------------------------------------------
@@ -84,8 +112,7 @@
         ctx.clearRect(0, 0, W, H);
 
         const pad = { l: 48, r: 16, t: 22, b: 28 };
-        const pw = W - pad.l - pad.r;
-        const ph = H - pad.t - pad.b;
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
         const rand = makePRNG(heroSeed);
         const steps = 64, numPaths = 48, dt = 1 / 252, mu = 0.08, sigma = 0.24;
@@ -190,14 +217,10 @@
 
         const rand = makePRNG(heroSeed);
         const nodes = [
-            { id: "S0", x: 68, y: 180, side: "S" },
-            { id: "A1", x: 185, y: 88, side: "S" },
-            { id: "A2", x: 185, y: 272, side: "S" },
-            { id: "B1", x: 325, y: 74, side: "S" },
-            { id: "B2", x: 320, y: 182, side: "T" },
-            { id: "B3", x: 325, y: 292, side: "T" },
-            { id: "C1", x: 455, y: 112, side: "T" },
-            { id: "C2", x: 455, y: 252, side: "T" },
+            { id: "S0", x: 68, y: 180, side: "S" }, { id: "A1", x: 185, y: 88, side: "S" },
+            { id: "A2", x: 185, y: 272, side: "S" }, { id: "B1", x: 325, y: 74, side: "S" },
+            { id: "B2", x: 320, y: 182, side: "T" }, { id: "B3", x: 325, y: 292, side: "T" },
+            { id: "C1", x: 455, y: 112, side: "T" }, { id: "C2", x: 455, y: 252, side: "T" },
             { id: "T8", x: 556, y: 180, side: "T" },
         ];
         const edges = [
@@ -489,7 +512,7 @@
     document.getElementById("lab-run")?.addEventListener("click", () => renderLab(false));
 
     // ------------------------------------------------------------
-    // 4. Interactive Archipelago Graph Lab (Section 01B - Sleek Terminal Cells)
+    // 4. Interactive Archipelago Graph Lab (Cached Solver + Fast DOM Animation)
     // ------------------------------------------------------------
     const ARCH_PRESETS_2D = [
         { k: 2, grid: [[0,0,0,0,0,0,0,0,0,0],[0,1,1,0,0,0,0,1,1,0],[0,1,1,1,0,0,0,1,1,0],[0,0,1,0,1,0,0,1,0,0],[0,1,0,0,1,1,1,0,0,0],[0,1,0,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,1,0,0],[0,1,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,0,0,0]] },
@@ -505,6 +528,7 @@
     let archGrid = ARCH_PRESETS_2D[0].grid.map((r) => [...r]);
     let archIs1D = false;
     let animTimer = null;
+    let lastArchCache = { key: "", res: null };
 
     function computeBFSHopRadius(grid, bridgeSet, seedIdx) {
         if (seedIdx < 0) return 0;
@@ -530,11 +554,15 @@
         return maxD;
     }
 
-    function solveArchipelago(grid, kLimit) {
+    function solveArchipelagoCached(grid, kLimit) {
+        const cacheKey = `${archIs1D ? 1 : 0}|${kLimit}|${grid.map((r) => r.join("")).join("/")}`;
+        if (lastArchCache.key === cacheKey && lastArchCache.res) return lastArchCache.res;
+
         const t0 = performance.now();
         const rows = grid.length, cols = grid[0].length;
         const dirs = [[-1, 0], [0, -1], [0, 1], [1, 0]];
 
+        let res;
         if (archIs1D) {
             const row = grid[0];
             let l = 0, zeros = 0, bestLen = 0, bestL = 0, bestR = -1;
@@ -550,106 +578,121 @@
                 if (row[i] === 1 && (i === 0 || row[i - 1] === 0)) initComps++;
                 if (row[i] === 1) compMap[i] = initComps - 1;
             }
-            const hopRadius = bestLen > 0 ? Math.max(0, bestLen - 1) : 0;
-            return { maxArea: bestLen, initComps, states: row.length, hopRadius, elapsedMs: performance.now() - t0, bridgeSet, landBestSet, compMap };
-        }
-
-        const compMap = new Array(rows * cols).fill(-1), comps = [];
-        for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-                const start = r * cols + c;
-                if (grid[r][c] !== 1 || compMap[start] !== -1) continue;
-                const cid = comps.length, queue = [start], members = [], frontier = new Set();
-                compMap[start] = cid;
-                for (let h = 0; h < queue.length; h++) {
-                    const cur = queue[h], cr = Math.floor(cur / cols), cc = cur % cols;
-                    members.push(cur);
-                    for (const [dr, dc] of dirs) {
-                        const nr = cr + dr, nc = cc + dc;
-                        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-                        const nxt = nr * cols + nc;
-                        if (grid[nr][nc] === 1) { if (compMap[nxt] === -1) { compMap[nxt] = cid; queue.push(nxt); } }
-                        else frontier.add(nxt);
+            res = { maxArea: bestLen, initComps, states: row.length, hopRadius: bestLen > 0 ? Math.max(0, bestLen - 1) : 0, elapsedMs: performance.now() - t0, bridgeSet, landBestSet, compMap };
+        } else {
+            const compMap = new Array(rows * cols).fill(-1), comps = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const start = r * cols + c;
+                    if (grid[r][c] !== 1 || compMap[start] !== -1) continue;
+                    const cid = comps.length, queue = [start], members = [], frontier = new Set();
+                    compMap[start] = cid;
+                    for (let h = 0; h < queue.length; h++) {
+                        const cur = queue[h], cr = Math.floor(cur / cols), cc = cur % cols;
+                        members.push(cur);
+                        for (const [dr, dc] of dirs) {
+                            const nr = cr + dr, nc = cc + dc;
+                            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                            const nxt = nr * cols + nc;
+                            if (grid[nr][nc] === 1) { if (compMap[nxt] === -1) { compMap[nxt] = cid; queue.push(nxt); } }
+                            else frontier.add(nxt);
+                        }
                     }
+                    comps.push({ size: members.length, members, frontier: Array.from(frontier).sort((a, b) => a - b) });
                 }
-                comps.push({ size: members.length, members, frontier: Array.from(frontier).sort((a, b) => a - b) });
+            }
+
+            if (comps.length === 0) {
+                const k = Math.min(kLimit, rows * cols), bridgeSet = new Set();
+                for (let i = 0; i < k; i++) bridgeSet.add(i);
+                res = { maxArea: k, initComps: 0, states: k, hopRadius: computeBFSHopRadius(grid, bridgeSet, k > 0 ? 0 : -1), elapsedMs: performance.now() - t0, bridgeSet, landBestSet: new Set(), compMap };
+            } else {
+                let bestArea = 0, bestComps = new Set(), bestConverted = [];
+                comps.forEach((cp, cid) => { if (cp.size > bestArea) { bestArea = cp.size; bestComps = new Set([cid]); } });
+
+                if (kLimit === 0) {
+                    const seedIdx = comps[[...bestComps][0]].members[0];
+                    res = { maxArea: bestArea, initComps: comps.length, states: comps.length, hopRadius: computeBFSHopRadius(grid, new Set(), seedIdx), elapsedMs: performance.now() - t0, bridgeSet: new Set(), landBestSet: new Set(comps[[...bestComps][0]].members), compMap };
+                } else {
+                    const adjComps = new Map(), adjWater = new Map();
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            if (grid[r][c] !== 0) continue;
+                            const idx = r * cols + c, cSet = new Set(), wList = [];
+                            for (const [dr, dc] of dirs) {
+                                const nr = r + dr, nc = c + dc;
+                                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                                if (grid[nr][nc] === 1) cSet.add(compMap[nr * cols + nc]);
+                                else wList.push(nr * cols + nc);
+                            }
+                            adjComps.set(idx, Array.from(cSet).sort((a, b) => a - b));
+                            adjWater.set(idx, wList.sort((a, b) => a - b));
+                        }
+                    }
+
+                    const seenStates = new Set();
+                    let canonicalStates = 0;
+                    const upperBoundGain = (usedSet, rem) => {
+                        if (rem <= 0) return 0;
+                        const maxC = 3 * rem + 1, unused = [];
+                        for (let i = 0; i < comps.length; i++) if (!usedSet.has(i)) unused.push(comps[i].size);
+                        unused.sort((a, b) => b - a);
+                        let g = rem;
+                        for (let i = 0; i < unused.length && i < maxC; i++) g += unused[i];
+                        return g;
+                    };
+
+                    const dfs = (usedSet, frontierSet, curArea, rem, conv) => {
+                        for (const w of Array.from(frontierSet).sort((a, b) => a - b)) {
+                            const nextConv = [...conv, w].sort((a, b) => a - b), key = nextConv.join(",");
+                            if (seenStates.has(key)) continue;
+                            seenStates.add(key); canonicalStates++;
+                            let nextArea = curArea + 1;
+                            const merged = [];
+                            for (const cid of adjComps.get(w)) if (!usedSet.has(cid)) { merged.push(cid); nextArea += comps[cid].size; }
+                            const nextUsed = new Set(usedSet);
+                            for (const cid of merged) nextUsed.add(cid);
+                            if (nextArea > bestArea) { bestArea = nextArea; bestConverted = nextConv; bestComps = nextUsed; }
+                            if (rem > 1 && nextArea + upperBoundGain(nextUsed, rem - 1) > bestArea) {
+                                const nextConvSet = new Set(nextConv), nextFront = new Set(frontierSet);
+                                nextFront.delete(w);
+                                for (const wn of adjWater.get(w)) if (!nextConvSet.has(wn)) nextFront.add(wn);
+                                for (const cid of merged) for (const fw of comps[cid].frontier) if (!nextConvSet.has(fw)) nextFront.add(fw);
+                                dfs(nextUsed, nextFront, nextArea, rem - 1, nextConv);
+                            }
+                        }
+                    };
+
+                    const order = comps.map((_, i) => i).sort((a, b) => comps[b].size - comps[a].size || a - b);
+                    for (const cid of order) dfs(new Set([cid]), new Set(comps[cid].frontier), comps[cid].size, kLimit, []);
+
+                    const landBestSet = new Set();
+                    for (const cid of bestComps) for (const m of comps[cid].members) landBestSet.add(m);
+                    const bridgeSet = new Set(bestConverted);
+                    const seedIdx = bestConverted.length > 0 ? bestConverted[0] : comps[[...bestComps][0]].members[0];
+                    res = { maxArea: bestArea, initComps: comps.length, states: canonicalStates, hopRadius: computeBFSHopRadius(grid, bridgeSet, seedIdx), elapsedMs: performance.now() - t0, bridgeSet, landBestSet, compMap };
+                }
             }
         }
 
-        if (comps.length === 0) {
-            const k = Math.min(kLimit, rows * cols), bridgeSet = new Set();
-            for (let i = 0; i < k; i++) bridgeSet.add(i);
-            const hopRadius = computeBFSHopRadius(grid, bridgeSet, k > 0 ? 0 : -1);
-            return { maxArea: k, initComps: 0, states: k, hopRadius, elapsedMs: performance.now() - t0, bridgeSet, landBestSet: new Set(), compMap };
-        }
+        lastArchCache = { key: cacheKey, res };
+        return res;
+    }
 
-        let bestArea = 0, bestComps = new Set(), bestConverted = [];
-        comps.forEach((cp, cid) => { if (cp.size > bestArea) { bestArea = cp.size; bestComps = new Set([cid]); } });
-
-        if (kLimit === 0) {
-            const seedIdx = comps[[...bestComps][0]].members[0];
-            const hopRadius = computeBFSHopRadius(grid, new Set(), seedIdx);
-            return { maxArea: bestArea, initComps: comps.length, states: comps.length, hopRadius, elapsedMs: performance.now() - t0, bridgeSet: new Set(), landBestSet: new Set(comps[[...bestComps][0]].members), compMap };
-        }
-
-        const adjComps = new Map(), adjWater = new Map();
-        for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-                if (grid[r][c] !== 0) continue;
-                const idx = r * cols + c, cSet = new Set(), wList = [];
-                for (const [dr, dc] of dirs) {
-                    const nr = r + dr, nc = c + dc;
-                    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-                    if (grid[nr][nc] === 1) cSet.add(compMap[nr * cols + nc]);
-                    else wList.push(nr * cols + nc);
-                }
-                adjComps.set(idx, Array.from(cSet).sort((a, b) => a - b));
-                adjWater.set(idx, wList.sort((a, b) => a - b));
+    function applyBridgeHighlight(orderedBridges, limit) {
+        const shown = new Set(orderedBridges.slice(0, limit));
+        const btns = archGridEl.children;
+        for (const idx of orderedBridges) {
+            const btn = btns[idx];
+            if (!btn) continue;
+            if (shown.has(idx)) {
+                btn.classList.add("bridge");
+                btn.textContent = "+1";
+            } else {
+                btn.classList.remove("bridge");
+                btn.textContent = "·";
             }
         }
-
-        const seenStates = new Set();
-        let canonicalStates = 0;
-        const upperBoundGain = (usedSet, rem) => {
-            if (rem <= 0) return 0;
-            const maxC = 3 * rem + 1, unused = [];
-            for (let i = 0; i < comps.length; i++) if (!usedSet.has(i)) unused.push(comps[i].size);
-            unused.sort((a, b) => b - a);
-            let g = rem;
-            for (let i = 0; i < unused.length && i < maxC; i++) g += unused[i];
-            return g;
-        };
-
-        const dfs = (usedSet, frontierSet, curArea, rem, conv) => {
-            for (const w of Array.from(frontierSet).sort((a, b) => a - b)) {
-                const nextConv = [...conv, w].sort((a, b) => a - b), key = nextConv.join(",");
-                if (seenStates.has(key)) continue;
-                seenStates.add(key); canonicalStates++;
-                let nextArea = curArea + 1;
-                const merged = [];
-                for (const cid of adjComps.get(w)) if (!usedSet.has(cid)) { merged.push(cid); nextArea += comps[cid].size; }
-                const nextUsed = new Set(usedSet);
-                for (const cid of merged) nextUsed.add(cid);
-                if (nextArea > bestArea) { bestArea = nextArea; bestConverted = nextConv; bestComps = nextUsed; }
-                if (rem > 1 && nextArea + upperBoundGain(nextUsed, rem - 1) > bestArea) {
-                    const nextConvSet = new Set(nextConv), nextFront = new Set(frontierSet);
-                    nextFront.delete(w);
-                    for (const wn of adjWater.get(w)) if (!nextConvSet.has(wn)) nextFront.add(wn);
-                    for (const cid of merged) for (const fw of comps[cid].frontier) if (!nextConvSet.has(fw)) nextFront.add(fw);
-                    dfs(nextUsed, nextFront, nextArea, rem - 1, nextConv);
-                }
-            }
-        };
-
-        const order = comps.map((_, i) => i).sort((a, b) => comps[b].size - comps[a].size || a - b);
-        for (const cid of order) dfs(new Set([cid]), new Set(comps[cid].frontier), comps[cid].size, kLimit, []);
-
-        const landBestSet = new Set();
-        for (const cid of bestComps) for (const m of comps[cid].members) landBestSet.add(m);
-        const bridgeSet = new Set(bestConverted);
-        const seedIdx = bestConverted.length > 0 ? bestConverted[0] : comps[[...bestComps][0]].members[0];
-        const hopRadius = computeBFSHopRadius(grid, bridgeSet, seedIdx);
-        return { maxArea: bestArea, initComps: comps.length, states: canonicalStates, hopRadius, elapsedMs: performance.now() - t0, bridgeSet, landBestSet, compMap };
     }
 
     function renderArchipelago(visibleBridgeLimit = Infinity) {
@@ -657,12 +700,14 @@
         const k = Number(archKInput.value);
         archKVal.textContent = String(k);
         const cols = archGrid[0].length, rows = archGrid.length;
-        const res = solveArchipelago(archGrid, k);
+        const res = solveArchipelagoCached(archGrid, k);
 
         const orderedBridges = Array.from(res.bridgeSet).sort((a, b) => a - b);
         const shownBridges = new Set(orderedBridges.slice(0, visibleBridgeLimit));
 
+        archGridEl.classList.toggle("is-1d", archIs1D);
         archGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
         const cells = [];
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
@@ -743,14 +788,17 @@
     document.getElementById("arch-solve")?.addEventListener("click", () => { if (animTimer) clearInterval(animTimer); renderArchipelago(); });
     document.getElementById("arch-animate")?.addEventListener("click", () => {
         if (animTimer) clearInterval(animTimer);
-        const total = Number(archKInput.value);
-        let step = 0;
+        const k = Number(archKInput.value);
+        const res = solveArchipelagoCached(archGrid, k);
+        const ordered = Array.from(res.bridgeSet).sort((a, b) => a - b);
         renderArchipelago(0);
+        if (ordered.length === 0) return;
+        let step = 0;
         animTimer = setInterval(() => {
             step++;
-            renderArchipelago(step);
-            if (step >= total) { clearInterval(animTimer); animTimer = null; }
-        }, 340);
+            applyBridgeHighlight(ordered, step);
+            if (step >= ordered.length) { clearInterval(animTimer); animTimer = null; }
+        }, 320);
     });
 
     // ------------------------------------------------------------
@@ -890,23 +938,15 @@
     const exDetailEl = document.getElementById("example-detail");
 
     const exState = {
-        survMode: "flow",
-        survLinkCut: false,
-        indFaultInjected: false,
-        indCheckpoint: false,
-        tapeShowFVG: true,
-        tapeShowVWAP: true,
-        stochSeed: 701,
-        stochHighJump: false,
-        regimeSmooth: true,
-        ridgeLambda: 4.0,
-        diagLag: 12,
-        diagShowSVD: true,
+        survMode: "flow", survLinkCut: false,
+        indFaultInjected: false, indCheckpoint: false,
+        tapeShowFVG: true, tapeShowVWAP: true,
+        stochSeed: 701, stochHighJump: false,
+        regimeSmooth: true, ridgeLambda: 4.0,
+        diagLag: 12, diagShowSVD: true,
         cusumThresh: 2.8,
-        portDrawdown: true,
-        portProfile: "trend",
-        dtwSeed: 1,
-        dtwShowPAA: true,
+        portDrawdown: true, portProfile: "trend",
+        dtwSeed: 1, dtwShowPAA: true,
     };
 
     const EXAMPLES = [
@@ -1120,7 +1160,6 @@
                     ctx.fillStyle = "#67e8f9"; ctx.fillText("Peak(11)->Conf(13)", toX(8.5), toY(115.6));
                 }
 
-                // CVD sub-panel
                 const cvdTop = H - 52, cvdMid = H - 28;
                 ctx.strokeStyle = "#1e293b"; ctx.beginPath(); ctx.moveTo(pad.l, cvdMid); ctx.lineTo(W - pad.r, cvdMid); ctx.stroke();
                 let cvd = 0;
@@ -1365,11 +1404,9 @@
                     ? [100,103,106,109,107,104,99,97,100,105,110,114,118,116,121,126,124,129,134]
                     : [100,106,114,118,108,96,88,92,101,109,115,104,95,102,112,120,117,125,129];
 
-                // Compute genuine metrics from eq array
                 const rets = []; let grossWin = 0, grossLoss = 0;
                 for (let i = 1; i < eq.length; i++) {
-                    const r = (eq[i] - eq[i - 1]) / eq[i - 1];
-                    rets.push(r);
+                    rets.push((eq[i] - eq[i - 1]) / eq[i - 1]);
                     if (eq[i] > eq[i - 1]) grossWin += eq[i] - eq[i - 1];
                     else grossLoss += eq[i - 1] - eq[i];
                 }
@@ -1504,18 +1541,28 @@
         renderExamples();
     });
 
+    // ------------------------------------------------------------
+    // 7. Boot Hero Immediately + Lazy Hydrate Off-Screen Sections
+    // ------------------------------------------------------------
+    renderHeroCanvas();
+
+    const initLabs = mountLazy("labs", () => renderLab(true));
+    const initArch = mountLazy("archipelago", () => renderArchipelago());
+    const initDomains = mountLazy("domains", () => renderDomains());
+    const initExamples = mountLazy("examples", () => renderExamples());
+
+    // Ensure clicking topbar links or blueprint cards initializes target immediately
+    document.querySelectorAll('a[href="#labs"]').forEach((a) => a.addEventListener("click", () => initLabs?.()));
+    document.querySelectorAll('a[href="#archipelago"]').forEach((a) => a.addEventListener("click", () => initArch?.()));
+    document.querySelectorAll('a[href="#domains"]').forEach((a) => a.addEventListener("click", () => initDomains?.()));
+    document.querySelectorAll('a[href="#examples"]').forEach((a) => a.addEventListener("click", () => initExamples?.()));
+
     document.querySelectorAll("[data-jump-ex]").forEach((card) => {
         card.addEventListener("click", () => {
+            initExamples?.();
             activeExId = card.getAttribute("data-jump-ex");
             renderExamples();
             document.getElementById("examples-workbench")?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
     });
-
-    // Initial Boot
-    renderHeroCanvas();
-    renderLab(true);
-    renderArchipelago();
-    renderDomains();
-    renderExamples();
 })();
